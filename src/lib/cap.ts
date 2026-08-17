@@ -2,7 +2,7 @@
 // Feed: https://ssl.smn.gob.ar/CAP/AR.php → links a XMLs por alerta, con áreas afectadas.
 
 import { MUNICIPIO } from "./config";
-import { query } from "./db";
+import { asJson, query } from "./db";
 import type { AlertaSMN } from "./types";
 
 const FEED_URL = "https://ssl.smn.gob.ar/CAP/AR.php";
@@ -91,6 +91,7 @@ export async function alertasVigentes(): Promise<AlertaSMN[]> {
     "SELECT payload, fetched_at FROM alertas_cache WHERE id = 1",
   );
   if (cache.length > 0) {
+    cache[0].payload = asJson<AlertaSMN[]>(cache[0].payload);
     const edadMin = (Date.now() - new Date(cache[0].fetched_at).getTime()) / 60000;
     if (edadMin < CACHE_MINUTOS) return cache[0].payload;
   }
@@ -98,8 +99,8 @@ export async function alertasVigentes(): Promise<AlertaSMN[]> {
   try {
     const alertas = await leerFeed();
     await query(
-      `INSERT INTO alertas_cache (id, payload, fetched_at) VALUES (1, $1, now())
-       ON CONFLICT (id) DO UPDATE SET payload = $1, fetched_at = now()`,
+      `INSERT INTO alertas_cache (id, payload, fetched_at) VALUES (1, $1::jsonb, now())
+       ON CONFLICT (id) DO UPDATE SET payload = $1::jsonb, fetched_at = now()`,
       [JSON.stringify(alertas)],
     );
     return alertas;

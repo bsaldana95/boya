@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { alertasVigentes } from "@/lib/cap";
 import { instruccionesAlerta } from "@/lib/claude";
-import { query } from "@/lib/db";
+import { asJson, query } from "@/lib/db";
 import type { DatosFamilia, PlanGenerado } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -32,6 +32,8 @@ export async function GET(
   }
 
   const familia = filas[0];
+  familia.datos = asJson<DatosFamilia>(familia.datos);
+  familia.plan = asJson<PlanConAlerta>(familia.plan);
   const alertas = await alertasVigentes();
   const alerta = alertas[0] ?? null;
 
@@ -44,7 +46,7 @@ export async function GET(
         alerta,
       );
       familia.plan.modo_alerta = { id_cap: alerta.id_cap, instrucciones };
-      await query("UPDATE familias SET plan = $1 WHERE id = $2", [
+      await query("UPDATE familias SET plan = $1::jsonb WHERE id = $2", [
         JSON.stringify(familia.plan),
         familia.id,
       ]);

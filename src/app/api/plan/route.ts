@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const plan = await generarPlan(datos);
     const token = nuevoToken();
     await query(
-      `INSERT INTO familias (token, datos, plan, barrio) VALUES ($1, $2, $3, $4)`,
+      `INSERT INTO familias (token, datos, plan, barrio) VALUES ($1, $2::jsonb, $3::jsonb, $4)`,
       [token, JSON.stringify(datos), JSON.stringify(plan), datos.barrio],
     );
     return NextResponse.json({ token });

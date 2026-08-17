@@ -95,3 +95,10 @@ export async function query<T = Record<string, unknown>>(
 export function nuevoToken(): string {
   return crypto.randomUUID().replaceAll("-", "");
 }
+
+// Los drivers difieren en cómo devuelven JSONB (PGlite: objeto; postgres.js puede
+// devolver string si el valor quedó doble-encodeado). Esto normaliza cualquier caso.
+export function asJson<T>(valor: unknown): T {
+  if (typeof valor === "string") return JSON.parse(valor) as T;
+  return valor as T;
+}

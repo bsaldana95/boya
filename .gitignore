@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Postgres embebido de desarrollo
 .pglite/
+.vercel
+.env*
