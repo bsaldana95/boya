@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Paleta Boya: agua profunda, crema de arena y naranja salvavidas */
+  --profundo: #0e3a5c;
+  --agua: #16628f;
+  --agua-claro: #e3eef5;
+  --crema: #faf4e8;
+  --blanco: #ffffff;
+  --naranja: #ff6b35;
+  --naranja-oscuro: #e55527;
+  --rojo: #d9342b;
+  --verde: #1e8e5a;
+  --gris: #5b6b77;
+}
+
+@theme inline {
+  --color-profundo: var(--profundo);
+  --color-agua: var(--agua);
+  --color-agua-claro: var(--agua-claro);
+  --color-crema: var(--crema);
+  --color-naranja: var(--naranja);
+  --color-naranja-oscuro: var(--naranja-oscuro);
+  --color-rojo: var(--rojo);
+  --color-verde: var(--verde);
+  --color-gris: var(--gris);
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+body {
+  background: var(--crema);
+  color: var(--profundo);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+}
+
+/* Botones grandes y táctiles: la app se usa con el pulgar, apurado y con lluvia */
+.btn,
+.btn-panico,
+.btn-primario,
+.btn-secundario {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-extrabold transition-transform active:scale-95 select-none;
+}
+.btn-panico {
+  @apply bg-rojo text-white shadow-lg shadow-rojo/30;
+}
+.btn-primario {
+  @apply bg-naranja text-white shadow-lg shadow-naranja/30;
+}
+.btn-secundario {
+  @apply bg-white text-profundo border-2 border-agua-claro;
+}
+
+.tarjeta {
+  @apply rounded-2xl bg-white p-5 shadow-sm border border-agua-claro;
+}
+
+/* Impresión del plan: solo el contenido, en tinta */
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .tarjeta {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    break-inside: avoid;
+  }
+}
