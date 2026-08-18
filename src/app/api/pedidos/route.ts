@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { moderarTexto } from "@/lib/claude";
 import { CATEGORIAS_PEDIDO, HORAS_EXPIRACION_PEDIDO } from "@/lib/config";
 import { nuevoToken, query } from "@/lib/db";
+import { avisarPedidoCercano } from "@/lib/push";
 import type { Pedido } from "@/lib/types";
 
 export const maxDuration = 30;
@@ -20,7 +21,13 @@ export async function GET() {
 
 // El botón de pánico: un toque → punto rojo en el mapa
 export async function POST(request: Request) {
-  let body: { categoria?: string; detalle?: string; lat?: number; lng?: number };
+  let body: {
+    categoria?: string;
+    detalle?: string;
+    lat?: number;
+    lng?: number;
+    push_endpoint?: string;
+  };
   try {
     body = await request.json();
   } catch {
@@ -41,12 +48,31 @@ export async function POST(request: Request) {
     detalle = (await moderarTexto(texto)) ? texto : null;
   }
 
+  // Si el dispositivo tiene push activado, guardamos su endpoint para poder
+  // avisarle cuando un vecino toque «Voy»
+  const pushEndpoint = typeof body.push_endpoint === "string" ? body.push_endpoint : null;
+
   const tokenEdicion = nuevoToken();
   const filas = await query<{ id: number }>(
-    `INSERT INTO pedidos (token_edicion, categoria, detalle, lat, lng)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [tokenEdicion, body.categoria, detalle, lat, lng],
+    `INSERT INTO pedidos (token_edicion, categoria, detalle, lat, lng, push_endpoint)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [tokenEdicion, body.categoria, detalle, lat, lng, pushEndpoint],
   );
+
+  // Avisamos a los vecinos cercanos que ofrecieron ayuda (sin bloquear la respuesta si falla)
+  const etiqueta =
+    CATEGORIAS_PEDIDO.find((c) => c.id === body.categoria)?.etiqueta ?? "Necesita ayuda";
+  try {
+    await avisarPedidoCercano({
+      id: filas[0].id,
+      lat,
+      lng,
+      etiqueta,
+      push_endpoint: pushEndpoint,
+    });
+  } catch (e) {
+    console.error("Error avisando a la red:", e);
+  }
 
   return NextResponse.json({ id: filas[0].id, token_edicion: tokenEdicion });
 }

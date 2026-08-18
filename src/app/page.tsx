@@ -3,8 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Marca } from "@/components/Logo";
-import { CATEGORIAS_OFERTA, CATEGORIAS_PEDIDO } from "@/lib/config";
+import { Logo, Marca } from "@/components/Logo";
+import { CATEGORIAS_OFERTA, CATEGORIAS_PEDIDO, MUNICIPIO } from "@/lib/config";
+import {
+  activarAvisos,
+  estadoAvisos,
+  miEndpointPush,
+  type EstadoAvisos,
+} from "@/lib/push-cliente";
+import { etiquetaOferta, etiquetaPedido, haceCuanto, horaCorta, nivelAlerta } from "@/lib/texto";
 import type { CategoriaPedido } from "@/lib/config";
 import type { AlertaSMN, Oferta, Pedido } from "@/lib/types";
 
@@ -31,6 +38,7 @@ export default function Home() {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [ofertas, setOfertas] = useState<Oferta[]>([]);
   const [alerta, setAlerta] = useState<AlertaSMN | null>(null);
+  const [chequeado, setChequeado] = useState<string | null>(null);
   const [flujo, setFlujo] = useState<Flujo>({ tipo: "nada" });
   const [detalle, setDetalle] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -40,6 +48,12 @@ export default function Home() {
   const [posElegida, setPosElegida] = useState<{ lat: number; lng: number } | null>(null);
   const [nombreOferta, setNombreOferta] = useState("");
   const [catsOferta, setCatsOferta] = useState<string[]>([]);
+  const [vista, setVista] = useState<"mapa" | "lista">("mapa");
+  const [radar, setRadar] = useState(false);
+  const [avisos, setAvisos] = useState<EstadoAvisos | null>(null);
+  const [avisosOculto, setAvisosOculto] = useState(true);
+  const [activando, setActivando] = useState(false);
+  const [bienvenida, setBienvenida] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -51,23 +65,52 @@ export default function Home() {
       setPedidos(rp.pedidos ?? []);
       setOfertas(ro.ofertas ?? []);
       setAlerta(ra.alertas?.[0] ?? null);
+      if (ra.chequeado) setChequeado(ra.chequeado);
     } catch {}
   }, []);
 
   useEffect(() => {
     cargar();
     const timer = setInterval(cargar, 30000);
+    estadoAvisos().then(setAvisos).catch(() => {});
     try {
       const guardado = localStorage.getItem("boya_mi_pedido");
       if (guardado) setMiPedido(JSON.parse(guardado));
       setVoyIds(JSON.parse(localStorage.getItem("boya_voy") ?? "[]"));
       setTengoPlan(localStorage.getItem("boya_plan_token"));
+      setAvisosOculto(localStorage.getItem("boya_avisos_ocultos") === "1");
+      if (!localStorage.getItem("boya_bienvenida")) setBienvenida(true);
       if (new URLSearchParams(window.location.search).get("ofrecer") === "1") {
         setFlujo({ tipo: "ofrecer" });
       }
     } catch {}
     return () => clearInterval(timer);
   }, [cargar]);
+
+  function cerrarBienvenida() {
+    setBienvenida(false);
+    try {
+      localStorage.setItem("boya_bienvenida", "1");
+    } catch {}
+  }
+
+  function ocultarAvisos() {
+    setAvisosOculto(true);
+    try {
+      localStorage.setItem("boya_avisos_ocultos", "1");
+    } catch {}
+  }
+
+  async function activar() {
+    setActivando(true);
+    try {
+      const estado = await activarAvisos();
+      setAvisos(estado);
+      if (estado === "activados") ocultarAvisos();
+    } finally {
+      setActivando(false);
+    }
+  }
 
   // ── Botón de pánico ──────────────────────────────────────────────────────
 
@@ -96,7 +139,14 @@ export default function Home() {
       const res = await fetch("/api/pedidos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoria, lat, lng, detalle }),
+        body: JSON.stringify({
+          categoria,
+          lat,
+          lng,
+          detalle,
+          // Si este teléfono tiene avisos activados, le avisamos cuando alguien vaya
+          push_endpoint: await miEndpointPush(),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error();
@@ -188,16 +238,24 @@ export default function Home() {
     }
   }
 
+  const nivel = alerta ? nivelAlerta(alerta.severidad) : null;
+  const puedeActivarAvisos = avisos === "disponible" || avisos === "instalar_iphone";
+
   return (
     <main className="fixed inset-0 flex flex-col">
       {/* Header flotante */}
       <header className="z-[1000] bg-white/95 backdrop-blur border-b border-agua-claro px-4 py-2.5 flex items-center justify-between">
         <Marca size={30} />
         <div className="flex items-center gap-2">
-          <Link
-            href="/comunidad"
-            className="font-bold text-gris px-2 py-1.5 text-sm"
+          <button
+            type="button"
+            onClick={() => setBienvenida(true)}
+            aria-label="Qué es Boya"
+            className="h-8 w-8 rounded-full border-2 border-agua-claro text-gris font-black text-sm"
           >
+            ?
+          </button>
+          <Link href="/comunidad" className="font-bold text-gris px-1.5 py-1.5 text-sm">
             Comunidad
           </Link>
           {tengoPlan ? (
@@ -218,49 +276,161 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Banner de alerta SMN */}
-      {alerta && (
-        <div className="z-[999] bg-profundo text-white px-4 py-2.5 flex items-center gap-3">
-          <span className="text-naranja font-black text-lg" aria-hidden="true">⚠</span>
-          <p className="text-sm leading-tight">
-            <span className="font-black uppercase">{alerta.titulo}</span>
-            {alerta.es_demo && <span className="text-agua-claro"> · demo con alerta real archivada</span>}
-            <span className="text-agua-claro"> — Alerta del SMN para la zona.</span>{" "}
-            {tengoPlan && (
+      {/* Estado del cielo: la calma también es información */}
+      {alerta && nivel ? (
+        <div className="z-[999] bg-profundo text-white px-4 py-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+              <span
+                className="absolute inline-flex h-full w-full rounded-full opacity-70 animate-ping"
+                style={{ background: nivel.color }}
+              />
+              <span
+                className="relative inline-flex h-2.5 w-2.5 rounded-full"
+                style={{ background: nivel.color }}
+              />
+            </span>
+            <span
+              className="text-[11px] font-black tracking-wider px-2 py-0.5 rounded-md text-white"
+              style={{ background: nivel.color }}
+            >
+              {nivel.texto}
+            </span>
+            {alerta.es_demo && (
+              <span className="text-[11px] font-bold text-agua-claro border border-agua-claro/40 rounded-md px-1.5 py-0.5">
+                DEMO · alerta real archivada
+              </span>
+            )}
+            {chequeado && (
+              <span className="ml-auto text-[11px] text-agua-claro font-semibold">
+                Actualizado {horaCorta(chequeado)}
+              </span>
+            )}
+          </div>
+          <p className="mt-1.5 font-black text-base leading-tight">{alerta.titulo}</p>
+          <p className="text-sm text-agua-claro leading-snug">
+            Alerta del SMN para {MUNICIPIO.nombre} y la zona.{" "}
+            {tengoPlan ? (
               <Link href={`/plan/${tengoPlan}`} className="underline font-bold text-naranja">
-                Ver qué hacer →
+                {"Ver qué hacer en mi plan →"}
+              </Link>
+            ) : (
+              <Link href="/plan/nuevo" className="underline font-bold text-naranja">
+                {"Armá tu plan →"}
               </Link>
             )}
           </p>
         </div>
+      ) : (
+        <div className="z-[999] bg-white/95 border-b border-agua-claro px-4 py-2 flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-verde shrink-0" aria-hidden="true" />
+          <p className="text-sm font-bold text-profundo">Sin alertas del SMN en tu zona</p>
+          {chequeado && (
+            <p className="ml-auto text-xs text-gris font-semibold">
+              Chequeado {horaCorta(chequeado)}
+            </p>
+          )}
+        </div>
       )}
 
-      {/* Mapa */}
+      {/* Invitación a activar avisos */}
+      {!avisosOculto && puedeActivarAvisos && (
+        <div className="z-[998] bg-agua text-white px-4 py-2.5 flex items-center gap-3">
+          <IconoCampana />
+          {avisos === "disponible" ? (
+            <>
+              <p className="text-sm font-bold flex-1 leading-tight">
+                Recibí las alertas del SMN y los pedidos de ayuda cerca tuyo
+              </p>
+              <button
+                type="button"
+                onClick={activar}
+                disabled={activando}
+                className="rounded-xl bg-white text-agua font-extrabold px-3.5 py-2 text-sm shrink-0 disabled:opacity-60"
+              >
+                {activando ? "Activando…" : "Activar avisos"}
+              </button>
+            </>
+          ) : (
+            <p className="text-sm font-bold flex-1 leading-tight">
+              Para recibir avisos en iPhone: tocá Compartir y después «Agregar a inicio»
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={ocultarAvisos}
+            aria-label="Cerrar"
+            className="text-white/70 font-black px-1"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Mapa o lista */}
       <div className="relative flex-1">
-        <MapaBarrio
-          pedidos={pedidos}
-          ofertas={ofertas}
-          miPedidoId={miPedido?.id ?? null}
-          voyIds={voyIds}
-          onVoy={marcarVoy}
-          onResuelto={marcarResuelto}
-          eligiendo={eligiendoEnMapa}
-          posElegida={posElegida}
-          onPick={onPickMapa}
-        />
-        {eligiendoEnMapa && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-profundo text-white font-bold rounded-2xl px-5 py-3 shadow-xl text-center">
-            Tocá el mapa donde estás
-            <span className="block text-agua-claro text-sm font-semibold">
-              (o esperá que te ubiquemos con el GPS)
-            </span>
+        {vista === "mapa" ? (
+          <>
+            <MapaBarrio
+              pedidos={pedidos}
+              ofertas={ofertas}
+              miPedidoId={miPedido?.id ?? null}
+              voyIds={voyIds}
+              onVoy={marcarVoy}
+              onResuelto={marcarResuelto}
+              eligiendo={eligiendoEnMapa}
+              posElegida={posElegida}
+              onPick={onPickMapa}
+              radar={radar}
+            />
+            {eligiendoEnMapa && (
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-profundo text-white font-bold rounded-2xl px-5 py-3 shadow-xl text-center">
+                Tocá el mapa donde estás
+                <span className="block text-agua-claro text-sm font-semibold">
+                  (o esperá que te ubiquemos con el GPS)
+                </span>
+              </div>
+            )}
+            {/* Leyenda */}
+            <div className="absolute bottom-28 left-3 z-[1000] bg-white/95 rounded-xl px-3 py-2 text-xs font-bold text-gris shadow">
+              <p>
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-rojo mr-1.5" />
+                Piden ayuda
+              </p>
+              <p className="mt-1">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-verde mr-1.5" />
+                Pueden ayudar
+              </p>
+            </div>
+          </>
+        ) : (
+          <ListaBarrio
+            pedidos={pedidos}
+            ofertas={ofertas}
+            miPedidoId={miPedido?.id ?? null}
+            voyIds={voyIds}
+            onVoy={marcarVoy}
+            onResuelto={marcarResuelto}
+          />
+        )}
+
+        {/* Controles del mapa */}
+        {!eligiendoEnMapa && (
+          <div className="absolute right-3 top-3 z-[1000] flex flex-col gap-2">
+            <BotonMapa
+              activo={vista === "lista"}
+              etiqueta={vista === "lista" ? "Mapa" : "Lista"}
+              onClick={() => setVista(vista === "lista" ? "mapa" : "lista")}
+            >
+              {vista === "lista" ? <IconoMapa /> : <IconoLista />}
+            </BotonMapa>
+            {vista === "mapa" && (
+              <BotonMapa activo={radar} etiqueta="Radar" onClick={() => setRadar(!radar)}>
+                <IconoRadar />
+              </BotonMapa>
+            )}
           </div>
         )}
-        {/* Leyenda */}
-        <div className="absolute bottom-28 left-3 z-[1000] bg-white/95 rounded-xl px-3 py-2 text-xs font-bold text-gris shadow">
-          <p><span className="inline-block h-2.5 w-2.5 rounded-full bg-rojo mr-1.5" />Piden ayuda</p>
-          <p className="mt-1"><span className="inline-block h-2.5 w-2.5 rounded-full bg-verde mr-1.5" />Pueden ayudar</p>
-        </div>
       </div>
 
       {/* Botonera inferior */}
@@ -282,6 +452,55 @@ export default function Home() {
       </div>
 
       {/* ── Modales ── */}
+      {bienvenida && (
+        <Modal onCerrar={cerrarBienvenida}>
+          <div className="text-center">
+            <Logo size={56} />
+          </div>
+          <h2 className="text-2xl font-black text-center mt-2">¿Qué es Boya?</h2>
+          <p className="text-gris text-center mt-1">
+            El barrio preparado antes de que llegue el agua.
+          </p>
+          <div className="mt-4 space-y-3.5">
+            <FilaBienvenida titulo="Tu plan de emergencia">
+              Contás cómo vive tu familia y la inteligencia artificial arma un plan contra
+              inundaciones hecho a medida. Queda guardado en tu teléfono, hasta sin señal.
+            </FilaBienvenida>
+            <FilaBienvenida titulo="El mapa del barrio">
+              ¿Necesitás ayuda? Un botón te pone en el mapa. Los puntos verdes son vecinos
+              que pueden dar una mano.
+            </FilaBienvenida>
+            <FilaBienvenida titulo="Alertas del SMN">
+              Cuando hay alerta para {MUNICIPIO.nombre}, te avisamos y tu plan te dice qué
+              hacer, paso a paso.
+            </FilaBienvenida>
+          </div>
+          <p className="text-gris text-sm text-center mt-4">
+            Gratis y sin registro. Tus datos quedan solo en tu plan privado.
+          </p>
+          {avisos === "disponible" && (
+            <button
+              type="button"
+              onClick={async () => {
+                await activar();
+                cerrarBienvenida();
+              }}
+              disabled={activando}
+              className="btn-primario w-full mt-4 disabled:opacity-60"
+            >
+              {activando ? "Activando…" : "Activar avisos"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={cerrarBienvenida}
+            className={`w-full mt-3 ${avisos === "disponible" ? "btn-secundario" : "btn-primario"}`}
+          >
+            Empezar
+          </button>
+        </Modal>
+      )}
+
       {flujo.tipo === "panico_categoria" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
           <h2 className="text-2xl font-black text-center">¿Qué está pasando?</h2>
@@ -341,10 +560,20 @@ export default function Home() {
             <p className="mt-3 font-bold text-profundo">
               Si es una emergencia de vida, llamá al 911.
             </p>
+            {avisos === "disponible" && (
+              <button
+                type="button"
+                onClick={activar}
+                disabled={activando}
+                className="btn w-full mt-4 bg-agua text-white disabled:opacity-60"
+              >
+                {activando ? "Activando…" : "Avisame cuando alguien venga"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setFlujo({ tipo: "nada" })}
-              className="btn-primario w-full mt-4"
+              className="btn-primario w-full mt-3"
             >
               Ver el mapa
             </button>
@@ -413,10 +642,20 @@ export default function Home() {
               Tu punto verde ya está en el mapa. Un barrio que se conoce antes
               de la tormenta sale más rápido del agua.
             </p>
+            {avisos === "disponible" && (
+              <button
+                type="button"
+                onClick={activar}
+                disabled={activando}
+                className="btn w-full mt-4 bg-agua text-white disabled:opacity-60"
+              >
+                {activando ? "Activando…" : "Avisame si alguien cerca necesita ayuda"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setFlujo({ tipo: "nada" })}
-              className="btn-primario w-full mt-4"
+              className="btn-primario w-full mt-3"
             >
               Ver el mapa
             </button>
@@ -424,6 +663,130 @@ export default function Home() {
         </Modal>
       )}
     </main>
+  );
+}
+
+// ── Vista de lista: lo mismo que el mapa, para quien lee mejor que ubica ──
+
+function ListaBarrio({
+  pedidos,
+  ofertas,
+  miPedidoId,
+  voyIds,
+  onVoy,
+  onResuelto,
+}: {
+  pedidos: Pedido[];
+  ofertas: Oferta[];
+  miPedidoId: number | null;
+  voyIds: number[];
+  onVoy: (id: number) => void;
+  onResuelto: () => void;
+}) {
+  return (
+    <div className="h-full overflow-y-auto bg-crema px-4 pt-4 pb-8">
+      <h2 className="font-black text-lg text-profundo">Piden ayuda</h2>
+      {pedidos.length === 0 ? (
+        <div className="tarjeta mt-2 flex items-center gap-3">
+          <span className="h-2.5 w-2.5 rounded-full bg-verde shrink-0" aria-hidden="true" />
+          <p className="text-gris font-semibold">
+            Nadie está pidiendo ayuda en este momento.
+          </p>
+        </div>
+      ) : (
+        pedidos.map((p) => (
+          <div key={p.id} className="tarjeta mt-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-black text-rojo">{etiquetaPedido(p.categoria)}</p>
+              <p className="text-gris text-sm shrink-0">{haceCuanto(p.created_at)}</p>
+            </div>
+            {p.detalle && <p className="mt-1 text-profundo">{p.detalle}</p>}
+            {p.en_camino > 0 && (
+              <p className="mt-1 font-bold text-verde text-sm">
+                {p.en_camino} {p.en_camino === 1 ? "vecino va" : "vecinos van"} en camino
+              </p>
+            )}
+            {miPedidoId === p.id ? (
+              <button
+                type="button"
+                onClick={onResuelto}
+                className="mt-3 w-full rounded-xl bg-verde text-white font-extrabold py-2.5"
+              >
+                Ya me ayudaron ✓
+              </button>
+            ) : voyIds.includes(p.id) ? (
+              <p className="mt-3 text-center font-extrabold text-verde">Avisamos que vas ✓</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onVoy(p.id)}
+                className="mt-3 w-full rounded-xl bg-naranja text-white font-extrabold py-2.5"
+              >
+                Voy a ayudar
+              </button>
+            )}
+          </div>
+        ))
+      )}
+
+      <h2 className="font-black text-lg text-profundo mt-6">Pueden ayudar</h2>
+      {ofertas.length === 0 ? (
+        <div className="tarjeta mt-2">
+          <p className="text-gris font-semibold">
+            Todavía no hay vecinos en la red. Sumate con «Puedo ayudar».
+          </p>
+        </div>
+      ) : (
+        ofertas.map((o) => (
+          <div key={o.id} className="tarjeta mt-2">
+            <p className="font-black text-verde">{o.nombre}</p>
+            <p className="text-profundo mt-0.5">
+              {o.categorias.map((c) => etiquetaOferta(c)).join(" · ")}
+            </p>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function FilaBienvenida({
+  titulo,
+  children,
+}: {
+  titulo: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="text-left">
+      <p className="font-black text-profundo">{titulo}</p>
+      <p className="text-gris leading-snug">{children}</p>
+    </div>
+  );
+}
+
+function BotonMapa({
+  activo,
+  etiqueta,
+  onClick,
+  children,
+}: {
+  activo: boolean;
+  etiqueta: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex flex-col items-center rounded-xl px-2.5 py-2 shadow font-extrabold text-[11px] min-w-[52px] ${
+        activo ? "bg-profundo text-white" : "bg-white/95 text-profundo"
+      }`}
+    >
+      {children}
+      {etiqueta}
+    </button>
   );
 }
 
@@ -442,7 +805,7 @@ function Modal({
         onClick={onCerrar}
         className="absolute inset-0 bg-profundo/50"
       />
-      <div className="relative w-full sm:max-w-md bg-crema rounded-t-3xl sm:rounded-3xl p-5 pb-8 shadow-2xl">
+      <div className="relative w-full sm:max-w-md bg-crema rounded-t-3xl sm:rounded-3xl p-5 pb-8 shadow-2xl max-h-[92dvh] overflow-y-auto">
         <button
           type="button"
           onClick={onCerrar}
@@ -457,18 +820,52 @@ function Modal({
   );
 }
 
+// ── Íconos ─────────────────────────────────────────────────────────────────
+
+const trazoComun = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+function IconoCampana() {
+  return (
+    <svg {...trazoComun} width={24} height={24} viewBox="0 0 24 24" className="shrink-0">
+      <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
+function IconoRadar() {
+  return (
+    <svg {...trazoComun} width={22} height={22} viewBox="0 0 24 24">
+      <path d="M12 12v-2M12 12l5.5-5.5M12 12H2a10 10 0 1 1 3 7.1" />
+      <circle cx="12" cy="12" r="5.5" opacity="0.5" />
+    </svg>
+  );
+}
+
+function IconoLista() {
+  return (
+    <svg {...trazoComun} width={22} height={22} viewBox="0 0 24 24">
+      <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+function IconoMapa() {
+  return (
+    <svg {...trazoComun} width={22} height={22} viewBox="0 0 24 24">
+      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14" />
+    </svg>
+  );
+}
+
 function IconoCategoria({ tipo }: { tipo: string }) {
-  const comun = {
-    width: 28,
-    height: 28,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
+  const comun = { ...trazoComun, width: 28, height: 28, viewBox: "0 0 24 24" };
   switch (tipo) {
     case "agua":
       return (

@@ -83,7 +83,8 @@ async function leerFeed(): Promise<AlertaSMN[]> {
   });
 }
 
-export async function alertasVigentes(): Promise<AlertaSMN[]> {
+// `fresco: true` (lo usa el cron de avisos) saltea el cache y lee el feed sí o sí
+export async function alertasVigentes(opts?: { fresco?: boolean }): Promise<AlertaSMN[]> {
   if (process.env.BOYA_DEMO_ALERTA === "1") return [ALERTA_DEMO];
 
   // Cache en DB para no pegarle al SMN en cada request
@@ -93,7 +94,7 @@ export async function alertasVigentes(): Promise<AlertaSMN[]> {
   if (cache.length > 0) {
     cache[0].payload = asJson<AlertaSMN[]>(cache[0].payload);
     const edadMin = (Date.now() - new Date(cache[0].fetched_at).getTime()) / 60000;
-    if (edadMin < CACHE_MINUTOS) return cache[0].payload;
+    if (!opts?.fresco && edadMin < CACHE_MINUTOS) return cache[0].payload;
   }
 
   try {

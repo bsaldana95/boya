@@ -145,6 +145,10 @@ export default function MiPlan() {
         </button>
       </div>
 
+      <p className="mt-3 text-sm text-gris text-center no-imprimir">
+        Este plan queda guardado en tu teléfono: se abre aunque te quedes sin señal.
+      </p>
+
       {FASES.map(({ clave, titulo, sub }) => (
         <section key={clave} className="tarjeta mt-5">
           <h2 className="text-xl font-black">{titulo}</h2>

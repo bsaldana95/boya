@@ -46,6 +46,22 @@ CREATE TABLE IF NOT EXISTS alertas_cache (
   payload JSONB NOT NULL,
   fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS suscripciones (
+  id SERIAL PRIMARY KEY,
+  endpoint TEXT UNIQUE NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  lat DOUBLE PRECISION,
+  lng DOUBLE PRECISION,
+  avisar_alertas BOOLEAN NOT NULL DEFAULT true,
+  avisar_red BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS alertas_avisadas (
+  id_cap TEXT PRIMARY KEY,
+  avisada_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS push_endpoint TEXT;
 `;
 
 // Singleton que sobrevive el hot-reload de next dev

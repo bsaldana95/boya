@@ -1,0 +1,18 @@
+# Chequeo periódico de alertas del SMN → notificaciones push a los vecinos.
+# (El cron de Vercel Hobby solo permite jobs diarios; GitHub Actions no tiene ese límite.)
+name: Avisar alertas del SMN
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar chequeo de alertas
+        run: |
+          curl -fsS --max-time 90 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://boya-kappa.vercel.app/api/cron/alertas

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { CATEGORIAS_OFERTA, CATEGORIAS_PEDIDO, MUNICIPIO } from "@/lib/config";
+import { MUNICIPIO } from "@/lib/config";
+import { etiquetaOferta, etiquetaPedido, haceCuanto } from "@/lib/texto";
 import type { Oferta, Pedido } from "@/lib/types";
 
 function iconoPunto(color: string, pulso: boolean, tam = 22) {
@@ -22,21 +24,6 @@ const iconoRojo = () => iconoPunto("#d9342b", true, 24);
 const iconoVerde = () => iconoPunto("#1e8e5a", false, 20);
 const iconoElegido = () => iconoPunto("#ff6b35", true, 26);
 
-function etiquetaPedido(id: string) {
-  return CATEGORIAS_PEDIDO.find((c) => c.id === id)?.etiqueta ?? "Necesita ayuda";
-}
-
-function etiquetaOferta(id: string) {
-  return CATEGORIAS_OFERTA.find((c) => c.id === id)?.etiqueta ?? id;
-}
-
-function haceCuanto(iso: string) {
-  const min = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (min < 60) return `hace ${min} min`;
-  const h = Math.round(min / 60);
-  return `hace ${h} h`;
-}
-
 function ClickHandler({ onPick }: { onPick?: (lat: number, lng: number) => void }) {
   useMapEvents({
     click(e) {
@@ -44,6 +31,46 @@ function ClickHandler({ onPick }: { onPick?: (lat: number, lng: number) => void 
     },
   });
   return null;
+}
+
+// Radar de lluvia en tiempo real (RainViewer agrega los radares del SMN/SINARAME).
+// La resolución es gruesa al zoom de barrio: se ve la mancha de lluvia, alcanza
+// para ver la tormenta venir.
+function CapaRadar({ onFrame }: { onFrame: (time: number | null) => void }) {
+  const [frame, setFrame] = useState<{ host: string; path: string } | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    const cargar = () =>
+      fetch("https://api.rainviewer.com/public/weather-maps.json")
+        .then((r) => r.json())
+        .then((d) => {
+          const ultimo = d?.radar?.past?.[d.radar.past.length - 1];
+          if (vivo && ultimo?.path) {
+            setFrame({ host: d.host, path: ultimo.path });
+            onFrame(ultimo.time ?? null);
+          }
+        })
+        .catch(() => {});
+    cargar();
+    const timer = setInterval(cargar, 5 * 60000);
+    return () => {
+      vivo = false;
+      clearInterval(timer);
+      onFrame(null);
+    };
+  }, [onFrame]);
+
+  if (!frame) return null;
+  return (
+    <TileLayer
+      key={frame.path}
+      url={`${frame.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`}
+      opacity={0.7}
+      maxNativeZoom={10}
+      attribution='<a href="https://www.rainviewer.com">RainViewer</a>'
+    />
+  );
 }
 
 export default function MapaBarrio({
@@ -56,6 +83,7 @@ export default function MapaBarrio({
   eligiendo,
   posElegida,
   onPick,
+  radar = false,
 }: {
   pedidos: Pedido[];
   ofertas: Oferta[];
@@ -66,7 +94,10 @@ export default function MapaBarrio({
   eligiendo: boolean;
   posElegida: { lat: number; lng: number } | null;
   onPick?: (lat: number, lng: number) => void;
+  radar?: boolean;
 }) {
+  const [frameRadar, setFrameRadar] = useState<number | null>(null);
+
   return (
     <>
       <style>{`@keyframes boyaPulso{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.6);opacity:0}}
@@ -82,6 +113,7 @@ export default function MapaBarrio({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        {radar && <CapaRadar onFrame={setFrameRadar} />}
         {eligiendo && <ClickHandler onPick={onPick} />}
         {posElegida && (
           <Marker position={[posElegida.lat, posElegida.lng]} icon={iconoElegido()} />
@@ -140,6 +172,17 @@ export default function MapaBarrio({
           </Marker>
         ))}
       </MapContainer>
+
+      {radar && frameRadar && (
+        <div className="absolute bottom-28 right-3 z-[1000] bg-white/95 rounded-xl px-3 py-1.5 text-xs font-bold text-gris shadow">
+          Radar de lluvia ·{" "}
+          {new Date(frameRadar * 1000).toLocaleTimeString("es-AR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </div>
+      )}
     </>
   );
 }

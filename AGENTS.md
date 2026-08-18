@@ -25,6 +25,14 @@ mapa del barrio** y **alertas reales del SMN** traducidas a instrucciones person
   cacheado 15 min en DB, filtrado por partidos de la zona (`MUNICIPIO.zonasAlertaSMN`).
 - **Config del piloto** (barrios, teléfonos, categorías, centro del mapa): `src/lib/config.ts` —
   para llevar Boya a otra ciudad se edita solo ese archivo.
+- **PWA + push**: `public/sw.js` (offline del plan + notificaciones), `src/app/manifest.ts`,
+  íconos en `public/iconos/` (se regeneran con `node scripts/generar-iconos.mjs`). Push server-side
+  en `src/lib/push.ts` (web-push + VAPID); cliente en `src/lib/push-cliente.ts`. Tres avisos:
+  alerta SMN nueva (cron `/api/cron/alertas`, disparado por GitHub Actions cada 10 min con
+  `CRON_SECRET` — el cron de Vercel Hobby es solo diario), pedido de pánico cerca (~1,5 km) a
+  quienes ofrecen ayuda, y «vecino en camino» al que pidió.
+- **Radar de lluvia**: capa RainViewer (gratis, agrega radares del SINARAME) en `MapaBarrio`,
+  toggle en la home. Resolución nativa zoom 7: se ve la mancha, no la cuadra — es esperado.
 
 ## Reglas del proyecto
 
