@@ -67,7 +67,7 @@ function CapaRadar({ onFrame }: { onFrame: (time: number | null) => void }) {
       key={frame.path}
       url={`${frame.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`}
       opacity={0.7}
-      maxNativeZoom={10}
+      maxNativeZoom={7}
       attribution='<a href="https://www.rainviewer.com">RainViewer</a>'
     />
   );
