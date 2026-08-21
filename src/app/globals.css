@@ -131,6 +131,12 @@ body {
   }
 }
 
+/* Barra fija de abajo: respeta el indicador de inicio del iPhone y deja el
+   mismo aire en teléfonos sin muesca. */
+.barra-abajo {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
 /* Píldora de vidrio, para etiquetas sobre el agua profunda */
 .pastilla-vidrio {
   background: rgb(255 255 255 / 0.12);

@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Boya — El barrio preparado para El Niño",
+    name: "Boya — Una ciudad organizada antes de las lluvias",
     short_name: "Boya",
     description:
-      "Tu plan de emergencia, el mapa de ayuda de tu barrio y las alertas del SMN, en un solo lugar.",
+      "Tu plan familiar, el mapa de ayuda de tu ciudad y las alertas del SMN, en un solo lugar.",
     start_url: "/",
     display: "standalone",
     background_color: "#faf4e8",

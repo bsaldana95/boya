@@ -232,26 +232,45 @@ export default function Mapa() {
   return (
     <main className="fixed inset-0 flex flex-col">
       {/* Header flotante */}
-      <header className="z-[1000] bg-white/95 backdrop-blur border-b border-agua-claro px-4 py-2.5 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-1.5 text-gris font-bold">
-          <span aria-hidden="true">←</span>
-          <Marca size={28} />
+      <header className="z-[1000] bg-white/95 backdrop-blur border-b border-agua-claro px-4 flex items-center justify-between h-14">
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 -ml-1 pl-1 pr-2 py-1.5 rounded-xl text-gris"
+          aria-label="Volver al inicio"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          <Marca size={30} />
         </Link>
         <div className="flex items-center gap-2">
-          <Link href="/comunidad" className="font-bold text-gris px-1.5 py-1.5 text-sm">
+          <Link
+            href="/comunidad"
+            className="flex items-center font-bold text-gris px-2 min-h-11 text-sm"
+          >
             Comunidad
           </Link>
           {tengoPlan ? (
             <Link
               href={`/plan/${tengoPlan}`}
-              className="rounded-xl bg-agua text-white font-extrabold px-3.5 py-2 text-sm"
+              className="flex items-center rounded-xl bg-agua text-white font-extrabold px-3.5 min-h-11 text-sm"
             >
               Mi plan
             </Link>
           ) : (
             <Link
               href="/plan/nuevo"
-              className="rounded-xl bg-naranja text-white font-extrabold px-3.5 py-2 text-sm"
+              className="flex items-center rounded-xl bg-naranja text-white font-extrabold px-3.5 min-h-11 text-sm"
             >
               Armá tu plan
             </Link>
@@ -332,18 +351,18 @@ export default function Mapa() {
       </div>
 
       {/* Botonera inferior */}
-      <div className="z-[1000] bg-white/95 backdrop-blur border-t border-agua-claro p-3 pb-4 flex gap-3">
+      <div className="barra-abajo z-[1000] bg-white/95 backdrop-blur border-t border-agua-claro p-3 flex gap-3">
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "panico_categoria" })}
-          className="btn-panico flex-[2] text-xl"
+          className="btn-panico flex-[1.7] text-xl"
         >
           NECESITO AYUDA
         </button>
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "ofrecer" })}
-          className="btn flex-1 bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
+          className="btn flex-1 !px-3 text-[15px] whitespace-nowrap bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
         >
           Puedo ayudar
         </button>
@@ -677,7 +696,7 @@ function Modal({
         onClick={onCerrar}
         className="absolute inset-0 bg-profundo/50"
       />
-      <div className="entra relative w-full sm:max-w-md bg-crema rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-[var(--sombra-alta)] max-h-[92dvh] overflow-y-auto">
+      <div className="entra relative w-full sm:max-w-md bg-crema rounded-t-[28px] sm:rounded-[28px] p-5 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-[var(--sombra-alta)] max-h-[92dvh] overflow-y-auto">
         {/* Manija: le dice al pulgar que esto se cierra tirando para abajo */}
         <span
           aria-hidden="true"

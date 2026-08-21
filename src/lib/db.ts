@@ -105,7 +105,15 @@ export async function query<T = Record<string, unknown>>(
   params?: unknown[],
 ): Promise<T[]> {
   if (!g.__boyaDriver) g.__boyaDriver = crearDriver();
-  const driver = await g.__boyaDriver;
+  let driver: Driver;
+  try {
+    driver = await g.__boyaDriver;
+  } catch (e) {
+    // Si la conexión falló al arrancar (Neon frío, red), no dejamos el singleton
+    // envenenado: se descarta para que el próximo pedido vuelva a intentar.
+    g.__boyaDriver = undefined;
+    throw e;
+  }
   return (await driver.query(text, params)) as T[];
 }
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Marca } from "@/components/Logo";
+import { Encabezado } from "@/components/Encabezado";
 import { CATEGORIAS_PEDIDO, MUNICIPIO } from "@/lib/config";
 import { haceCuanto } from "@/lib/texto";
 
@@ -32,14 +32,16 @@ export default function Comunidad() {
 
   return (
     <main className="flex-1 mx-auto w-full max-w-2xl p-5 pb-16">
-      <header className="flex items-center justify-between py-3">
-        <Link href="/">
-          <Marca size={34} />
-        </Link>
-        <Link href="/" className="text-agua font-bold">
-          ← Inicio
-        </Link>
-      </header>
+      <Encabezado
+        accion={
+          <Link
+            href="/mapa"
+            className="flex items-center rounded-xl bg-agua text-white font-extrabold px-3.5 min-h-11 text-sm"
+          >
+            Ver el mapa
+          </Link>
+        }
+      />
 
       <h1 className="display text-[34px] mt-4 leading-[1.08]">Cómo viene la ciudad</h1>
       <p className="text-gris text-lg mt-2">
@@ -84,7 +86,7 @@ export default function Comunidad() {
               </h2>
               <a
                 href="/api/comunidad?csv=1"
-                className="rounded-xl bg-agua text-white font-bold px-3 py-2 text-sm shrink-0"
+                className="flex items-center rounded-xl bg-agua text-white font-bold px-3.5 min-h-11 text-sm shrink-0"
               >
                 Bajar CSV
               </a>

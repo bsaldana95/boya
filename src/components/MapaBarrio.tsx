@@ -20,9 +20,10 @@ function iconoPunto(color: string, pulso: boolean, tam = 22) {
   });
 }
 
-const iconoRojo = () => iconoPunto("#d9342b", true, 24);
-const iconoVerde = () => iconoPunto("#1e8e5a", false, 20);
-const iconoElegido = () => iconoPunto("#ff6b35", true, 26);
+// Tamaños pensados para el pulgar: el punto ES el área tocable
+const iconoRojo = () => iconoPunto("#d9342b", true, 30);
+const iconoVerde = () => iconoPunto("#1e8e5a", false, 26);
+const iconoElegido = () => iconoPunto("#ff6b35", true, 32);
 
 // Encuadre automático: la primera vez que llegan puntos, el mapa se abre
 // mostrándolos todos. Después no vuelve a moverse solo (no le pelea al usuario).

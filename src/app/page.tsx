@@ -67,7 +67,7 @@ export default function Inicio() {
           className="entra display mt-6 text-[34px] leading-[1.08] text-white"
           style={{ "--demora": "70ms" } as React.CSSProperties}
         >
-          Un barrio organizado
+          Una ciudad organizada
           <br />
           <span className="text-naranja">antes</span> de las lluvias.
         </h1>
@@ -263,14 +263,14 @@ export default function Inicio() {
       </div>
 
       {/* Pedir o dar una mano, siempre a un toque */}
-      <div className="fixed bottom-0 inset-x-0 z-[1000] border-t border-white/10 bg-abismo/85 backdrop-blur-xl p-3 pb-4">
+      <div className="barra-abajo fixed bottom-0 inset-x-0 z-[1000] border-t border-white/10 bg-abismo/85 backdrop-blur-xl p-3">
         <div className="mx-auto w-full max-w-2xl flex gap-3">
-          <Link href="/mapa?panico=1" className="btn-panico flex-[2] text-xl">
+          <Link href="/mapa?panico=1" className="btn-panico flex-[1.7] text-xl">
             NECESITO AYUDA
           </Link>
           <Link
             href="/mapa?ofrecer=1"
-            className="btn flex-1 bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
+            className="btn flex-1 !px-3 text-[15px] whitespace-nowrap bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
           >
             Puedo ayudar
           </Link>

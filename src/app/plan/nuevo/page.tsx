@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Logo, Marca } from "@/components/Logo";
+import { Encabezado } from "@/components/Encabezado";
+import { Logo } from "@/components/Logo";
 import { MUNICIPIO } from "@/lib/config";
 
 const EJEMPLO =
@@ -125,14 +125,7 @@ export default function NuevoPlan() {
 
   return (
     <main className="flex-1 mx-auto w-full max-w-xl p-5 pb-16">
-      <header className="flex items-center justify-between py-3">
-        <Link href="/">
-          <Marca size={34} />
-        </Link>
-        <Link href="/" className="text-agua font-bold">
-          ← Inicio
-        </Link>
-      </header>
+      <Encabezado />
 
       <h1 className="display text-[34px] mt-4 leading-[1.08]">
         El plan de tu familia, en 3 minutos

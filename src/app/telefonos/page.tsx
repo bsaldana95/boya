@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Marca } from "@/components/Logo";
+import { Encabezado } from "@/components/Encabezado";
 import { MUNICIPIO } from "@/lib/config";
 
 export const metadata = {
@@ -11,14 +10,7 @@ export const metadata = {
 export default function Telefonos() {
   return (
     <main className="flex-1 mx-auto w-full max-w-2xl p-5 pb-16">
-      <header className="flex items-center justify-between py-3">
-        <Link href="/">
-          <Marca size={34} />
-        </Link>
-        <Link href="/" className="text-agua font-bold">
-          ← Inicio
-        </Link>
-      </header>
+      <Encabezado />
 
       <h1 className="display text-[34px] mt-4 leading-[1.08]">Teléfonos útiles</h1>
       <p className="text-gris text-lg mt-2">

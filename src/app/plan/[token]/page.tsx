@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { Encabezado } from "@/components/Encabezado";
 import { Marca } from "@/components/Logo";
 import { MUNICIPIO } from "@/lib/config";
 import type { AlertaSMN, ItemPlan, PlanGenerado } from "@/lib/types";
@@ -93,14 +94,16 @@ export default function MiPlan() {
 
   return (
     <main className="flex-1 mx-auto w-full max-w-2xl p-5 pb-20">
-      <header className="flex items-center justify-between py-3 no-imprimir">
-        <Link href="/">
-          <Marca size={34} />
-        </Link>
-        <Link href="/mapa" className="text-agua font-bold">
-          {"Ver el mapa →"}
-        </Link>
-      </header>
+      <Encabezado
+        accion={
+          <Link
+            href="/mapa"
+            className="flex items-center rounded-xl bg-agua text-white font-extrabold px-3.5 min-h-11 text-sm"
+          >
+            Ver el mapa
+          </Link>
+        }
+      />
 
       {alerta && plan.modo_alerta && (
         <section className="agua-profunda grano relative overflow-hidden mt-3 rounded-3xl text-white p-5 shadow-[var(--sombra-alta)] ring-2 ring-naranja/70">
@@ -210,13 +213,17 @@ export default function MiPlan() {
       </section>
 
       <section className="tarjeta mt-5">
-        <h2 className="display text-[21px] leading-tight">Teléfonos que salvan</h2>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <h2 className="display text-[21px] leading-tight">Teléfonos útiles</h2>
+        <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
           {MUNICIPIO.telefonos.map((t) => (
-            <li key={t.numero} className="flex justify-between gap-2 text-lg">
-              <span className="font-semibold">{t.nombre}</span>
-              <a href={`tel:${t.numero}`} className="font-black text-agua">
-                {t.numero}
+            <li key={t.numero}>
+              {/* Toda la fila es tocable: en el celular se llama de un toque */}
+              <a
+                href={`tel:${t.numero.replace(/[^0-9]/g, "")}`}
+                className="flex items-center justify-between gap-2 min-h-11 text-lg"
+              >
+                <span className="font-semibold">{t.nombre}</span>
+                <span className="font-black text-agua shrink-0">{t.numero}</span>
               </a>
             </li>
           ))}
