@@ -16,17 +16,30 @@ mapa del barrio** y **alertas reales del SMN** traducidas a instrucciones person
 
 ## El norte del producto
 
-Boya es una herramienta de **prevención**: el objetivo es que el barrio llegue lo mejor
-preparado posible a la temporada de lluvias. Todo el wording y cada pantalla empujan a
+Boya es una herramienta de **prevención**: el objetivo es que la ciudad llegue lo mejor
+preparada posible a la temporada de lluvias. Todo el wording y cada pantalla empujan a
 prepararse **antes**, no a reaccionar después. Por eso el inicio (`/`) NO es el mapa: es un
 centro de preparación con accesos directos (plan, mapa, comunidad, teléfonos) y la acción de
-emergencia siempre a un toque en la barra inferior. El mapa vive en `/mapa`
+pedir ayuda siempre a un toque en la barra inferior. El mapa vive en `/mapa`
 (`?panico=1` y `?ofrecer=1` abren la acción ya elegida).
+
+**Nunca wording alarmista.** No describir la catástrofe, no meter miedo, no usar frases del
+tipo "cuando el agua llega ya es tarde". El foco está siempre en lo que se puede dejar
+resuelto con tiempo, y el tono transmite calma y control. Esto vale también para el prompt
+del plan (`SYSTEM_PLAN`).
+
+Los **pedidos de ayuda son de preparación**, no de rescate: levantar las cosas, coordinar
+cómo sale una persona mayor, conseguir materiales. Nunca situaciones de gente ya inundada
+("me entra agua a la casa" NO va). Por eso duran 3 días: hay tiempo de coordinar. Para una
+emergencia en curso, la app remite al 911.
 
 Boya **complementa** el trabajo del municipio y de Defensa Civil, no lo reemplaza ni lo
 audita: es una herramienta comunitaria y solidaria. No escribir copy que se compare con el
 municipio ni que ofrezca la data como "regalo" a nadie. `/comunidad` es **el censo de la app**:
-cuánto barrio ya está preparado.
+cuánta ciudad ya está preparada (decir "la ciudad", no "el barrio", en las vistas agregadas).
+
+Los barrios del piloto viven en `BARRIOS` (`config.ts`) **con coordenadas reales** relevadas
+de OpenStreetMap: lo que dice el censo tiene que coincidir con dónde aparece en el mapa.
 
 ## Arquitectura
 
