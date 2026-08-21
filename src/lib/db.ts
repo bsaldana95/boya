@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS alertas_avisadas (
   avisada_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS push_endpoint TEXT;
+ALTER TABLE ofertas ADD COLUMN IF NOT EXISTS detalle TEXT;
 `;
 
 // Singleton que sobrevive el hot-reload de next dev

@@ -32,7 +32,7 @@ type Flujo =
   | { tipo: "panico_confirmar"; categoria: CategoriaPedido; lat: number; lng: number }
   | { tipo: "panico_listo" }
   | { tipo: "ofrecer" }
-  | { tipo: "ofrecer_ubicacion"; nombre: string; categorias: string[] }
+  | { tipo: "ofrecer_ubicacion"; nombre: string; categorias: string[]; detalle: string }
   | { tipo: "ofrecer_listo" };
 
 export default function Mapa() {
@@ -49,6 +49,7 @@ export default function Mapa() {
   const [posElegida, setPosElegida] = useState<{ lat: number; lng: number } | null>(null);
   const [nombreOferta, setNombreOferta] = useState("");
   const [catsOferta, setCatsOferta] = useState<string[]>([]);
+  const [detalleOferta, setDetalleOferta] = useState("");
   const [vista, setVista] = useState<"mapa" | "lista">("mapa");
   const [radar, setRadar] = useState(false);
   const [avisos, setAvisos] = useState<EstadoAvisos | null>(null);
@@ -94,7 +95,7 @@ export default function Mapa() {
     }
   }
 
-  // ── Botón de pánico ──────────────────────────────────────────────────────
+  // ── Pedir ayuda para prepararse ──────────────────────────────────────────
 
   function elegirCategoria(categoria: CategoriaPedido) {
     if (!navigator.geolocation) {
@@ -175,8 +176,12 @@ export default function Mapa() {
   // ── Ofrecer ayuda ────────────────────────────────────────────────────────
 
   function continuarOferta() {
-    if (!nombreOferta.trim() || catsOferta.length === 0) return;
-    const datos = { nombre: nombreOferta.trim(), categorias: catsOferta };
+    if (!nombreOferta.trim() || (catsOferta.length === 0 && !detalleOferta.trim())) return;
+    const datos = {
+      nombre: nombreOferta.trim(),
+      categorias: catsOferta,
+      detalle: detalleOferta.trim(),
+    };
     setFlujo({ tipo: "ofrecer_ubicacion", ...datos });
     navigator.geolocation?.getCurrentPosition(
       (pos) => enviarOferta(datos, pos.coords.latitude, pos.coords.longitude),
@@ -186,7 +191,7 @@ export default function Mapa() {
   }
 
   async function enviarOferta(
-    datos: { nombre: string; categorias: string[] },
+    datos: { nombre: string; categorias: string[]; detalle: string },
     lat: number,
     lng: number,
   ) {
@@ -216,7 +221,11 @@ export default function Mapa() {
     if (flujo.tipo === "panico_ubicacion") {
       setFlujo({ tipo: "panico_confirmar", categoria: flujo.categoria, lat, lng });
     } else if (flujo.tipo === "ofrecer_ubicacion") {
-      enviarOferta({ nombre: flujo.nombre, categorias: flujo.categorias }, lat, lng);
+      enviarOferta(
+        { nombre: flujo.nombre, categorias: flujo.categorias, detalle: flujo.detalle },
+        lat,
+        lng,
+      );
     }
   }
 
@@ -343,36 +352,57 @@ export default function Mapa() {
       {/* ── Modales ── */}
       {flujo.tipo === "panico_categoria" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
-          <h2 className="display text-[26px] text-center leading-tight">¿Qué está pasando?</h2>
-          <div className="mt-4 grid grid-cols-1 gap-3">
+          <h2 className="display text-[26px] text-center leading-tight">
+            ¿Con qué necesitás una mano?
+          </h2>
+          <p className="text-gris text-center mt-1.5 leading-snug">
+            Pedí ahora lo que necesitás para dejar tu casa preparada. Los vecinos
+            tienen tiempo de organizarse antes de que llueva.
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-2.5">
             {CATEGORIAS_PEDIDO.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => elegirCategoria(c.id)}
-                className="btn bg-rojo/10 text-rojo border-2 border-rojo/30 justify-start text-left"
+                className="tarjeta tarjeta-tocable flex items-center gap-3 text-left !p-3.5"
               >
-                <IconoCategoria tipo={c.icono} />
-                {c.etiqueta}
+                <span className="rounded-xl bg-naranja/10 p-2.5 text-naranja shrink-0">
+                  <IconoCategoria tipo={c.icono} />
+                </span>
+                <span>
+                  <span className="block font-extrabold text-profundo leading-tight">
+                    {c.etiqueta}
+                  </span>
+                  <span className="block text-gris text-[14px] leading-snug">{c.ayuda}</span>
+                </span>
               </button>
             ))}
           </div>
+          <p className="text-center text-sm text-gris mt-4">
+            Si es una emergencia ahora, llamá al{" "}
+            <a href="tel:911" className="font-black text-profundo underline">
+              911
+            </a>
+            .
+          </p>
         </Modal>
       )}
 
       {flujo.tipo === "panico_confirmar" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
           <h2 className="display text-[26px] text-center leading-tight">Ya te ubicamos</h2>
-          <p className="text-gris text-center mt-1 text-lg">
-            Tu punto rojo va a aparecer en el mapa del barrio para que los
-            vecinos sepan que necesitás ayuda.
+          <p className="text-gris text-center mt-1.5 text-lg leading-snug">
+            Tu punto va a aparecer en el mapa para que los vecinos de al lado
+            sepan que necesitás una mano.
           </p>
-          <input
+          <textarea
             value={detalle}
             onChange={(e) => setDetalle(e.target.value)}
             maxLength={280}
-            placeholder="Algo más que haya que saber (opcional)"
-            className="mt-4 w-full rounded-2xl border-2 border-agua-claro p-4 text-lg outline-none focus:border-agua"
+            rows={2}
+            placeholder="Contá con qué necesitás ayuda (opcional)"
+            className="mt-4 w-full rounded-2xl border-2 border-agua-claro bg-white p-4 text-lg outline-none focus:border-agua"
           />
           <button
             type="button"
@@ -380,7 +410,7 @@ export default function Mapa() {
             onClick={() => confirmarPedido(flujo.categoria, flujo.lat, flujo.lng)}
             className="btn-panico w-full mt-4 text-xl disabled:opacity-60"
           >
-            {enviando ? "Publicando…" : "PEDIR AYUDA AHORA"}
+            {enviando ? "Publicando…" : "PEDIR AYUDA"}
           </button>
         </Modal>
       )}
@@ -392,13 +422,13 @@ export default function Mapa() {
               ✓
             </div>
             <h2 className="display text-[26px] mt-3 leading-tight">El barrio ya puede verte</h2>
-            <p className="text-gris text-lg mt-2">
-              Tu punto rojo está en el mapa. Cuando un vecino toque «Voy a
-              ayudar», lo vas a ver en tu punto. Cuando te ayuden, marcá «Ya me
-              ayudaron» tocando tu punto.
+            <p className="text-gris text-lg mt-2 leading-snug">
+              Tu punto está en el mapa. Cuando un vecino toque «Voy a ayudar», lo
+              vas a ver ahí. Cuando ya te hayan ayudado, tocá tu punto y marcá
+              «Ya me ayudaron».
             </p>
-            <p className="mt-3 font-bold text-profundo">
-              Si es una emergencia de vida, llamá al 911.
+            <p className="mt-3 text-gris">
+              Queda publicado 3 días: hay tiempo para coordinar con calma.
             </p>
             {avisos === "disponible" && (
               <button
@@ -457,16 +487,28 @@ export default function Mapa() {
               );
             })}
           </div>
+          <textarea
+            value={detalleOferta}
+            onChange={(e) => setDetalleOferta(e.target.value)}
+            maxLength={280}
+            rows={2}
+            placeholder="¿Podés dar una mano con otra cosa? Contanos con qué"
+            className="mt-3 w-full rounded-2xl border-2 border-agua-claro bg-white p-4 text-lg outline-none focus:border-agua"
+          />
           <p className="text-gris text-sm mt-3">
             Tu ubicación se muestra aproximada (a una cuadra), nunca exacta.
           </p>
           <button
             type="button"
-            disabled={!nombreOferta.trim() || catsOferta.length === 0 || enviando}
+            disabled={
+              !nombreOferta.trim() ||
+              (catsOferta.length === 0 && !detalleOferta.trim()) ||
+              enviando
+            }
             onClick={continuarOferta}
             className="btn w-full mt-4 bg-verde text-white disabled:opacity-50"
           >
-            Sumarme al mapa
+            {enviando ? "Sumándote…" : "Sumarme al mapa"}
           </button>
         </Modal>
       )}
@@ -478,9 +520,9 @@ export default function Mapa() {
               ✓
             </div>
             <h2 className="display text-[26px] mt-3 leading-tight">¡Gracias por dar una mano!</h2>
-            <p className="text-gris text-lg mt-2">
-              Tu punto verde ya está en el mapa. Un barrio que se conoce antes
-              de la tormenta sale más rápido del agua.
+            <p className="text-gris text-lg mt-2 leading-snug">
+              Tu punto verde ya está en el mapa. Un barrio que se conoce de
+              antes se organiza mucho más rápido.
             </p>
             {avisos === "disponible" && (
               <button
@@ -525,12 +567,12 @@ function ListaBarrio({
 }) {
   return (
     <div className="h-full overflow-y-auto bg-crema px-4 pt-4 pb-8">
-      <h2 className="font-black text-lg text-profundo">Piden ayuda</h2>
+      <h2 className="display text-[19px] text-profundo">Necesitan una mano</h2>
       {pedidos.length === 0 ? (
         <div className="tarjeta mt-2 flex items-center gap-3">
           <span className="h-2.5 w-2.5 rounded-full bg-verde shrink-0" aria-hidden="true" />
           <p className="text-gris font-semibold">
-            Nadie está pidiendo ayuda en este momento.
+            Por ahora nadie pidió ayuda para prepararse.
           </p>
         </div>
       ) : (
@@ -569,7 +611,7 @@ function ListaBarrio({
         ))
       )}
 
-      <h2 className="font-black text-lg text-profundo mt-6">Pueden ayudar</h2>
+      <h2 className="display text-[19px] text-profundo mt-6">Pueden ayudar</h2>
       {ofertas.length === 0 ? (
         <div className="tarjeta mt-2">
           <p className="text-gris font-semibold">
@@ -580,9 +622,12 @@ function ListaBarrio({
         ofertas.map((o) => (
           <div key={o.id} className="tarjeta mt-2">
             <p className="font-black text-verde">{o.nombre}</p>
-            <p className="text-profundo mt-0.5">
-              {o.categorias.map((c) => etiquetaOferta(c)).join(" · ")}
-            </p>
+            {o.categorias.length > 0 && (
+              <p className="text-profundo mt-0.5">
+                {o.categorias.map((c) => etiquetaOferta(c)).join(" · ")}
+              </p>
+            )}
+            {o.detalle && <p className="text-gris mt-0.5 leading-snug">{o.detalle}</p>}
           </div>
         ))
       )}
@@ -689,32 +734,40 @@ function IconoMapa() {
 }
 
 function IconoCategoria({ tipo }: { tipo: string }) {
-  const comun = { ...trazoComun, width: 28, height: 28, viewBox: "0 0 24 24" };
+  const comun = { ...trazoComun, width: 26, height: 26, viewBox: "0 0 24 24" };
   switch (tipo) {
-    case "agua":
+    case "levantar": // subir las cosas del piso
       return (
         <svg {...comun}>
-          <path d="M3 15c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0M3 19c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 3-1.5 4.5 0 3 1.5 4.5 0" />
-          <path d="M12 3l4 5a5 5 0 1 1-8 0l4-5z" />
+          <path d="M12 3v10M8.5 6.5 12 3l3.5 3.5" />
+          <path d="M4 16h16M4 16v4h16v-4" />
         </svg>
       );
-    case "salir":
+    case "salir": // coordinar cómo salir a tiempo
       return (
         <svg {...comun}>
           <path d="M13 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h10" />
         </svg>
       );
-    case "persona":
+    case "persona": // persona mayor o enferma en la casa
       return (
         <svg {...comun}>
           <circle cx="12" cy="6" r="3" />
           <path d="M8 21v-4a4 4 0 0 1 8 0v4M12 12v2" />
         </svg>
       );
-    default:
+    case "herramientas": // materiales para preparar la casa
       return (
         <svg {...comun}>
-          <path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5" />
+          <path d="M14.5 4.5a4 4 0 0 0 5 5l-9.6 9.6a2.5 2.5 0 1 1-3.5-3.5l8.1-8.1Z" />
+          <path d="M5 5l3 3M4.5 9.5 8 6" />
+        </svg>
+      );
+    default: // otra cosa
+      return (
+        <svg {...comun}>
+          <path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V12M10 12V5.5a1.5 1.5 0 0 1 3 0V12M13 12V6.5a1.5 1.5 0 0 1 3 0V13" />
+          <path d="M16 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5.2-3l-2-3.5a1.5 1.5 0 0 1 2.5-1.6L7 14" />
         </svg>
       );
   }

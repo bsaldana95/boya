@@ -19,7 +19,7 @@ export async function GET() {
   return NextResponse.json({ pedidos });
 }
 
-// El botón de pánico: un toque → punto rojo en el mapa
+// Pedir ayuda para prepararse: un toque → punto en el mapa del barrio
 export async function POST(request: Request) {
   let body: {
     categoria?: string;

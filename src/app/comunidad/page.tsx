@@ -41,12 +41,11 @@ export default function Comunidad() {
         </Link>
       </header>
 
-      <h1 className="display text-[34px] mt-4 leading-[1.08]">Cómo viene el barrio</h1>
+      <h1 className="display text-[34px] mt-4 leading-[1.08]">Cómo viene la ciudad</h1>
       <p className="text-gris text-lg mt-2">
         El censo de {MUNICIPIO.nombre} en Boya: cuántas familias ya tienen su plan,
-        cuántos vecinos se ofrecieron a dar una mano y qué está pasando ahora mismo.
-        Cuanto más lleno esté este tablero antes de las lluvias, mejor va a salir el
-        barrio del agua.
+        cuántos vecinos se ofrecieron a dar una mano y quién está necesitando
+        ayuda para prepararse.
       </p>
 
       {!datos ? (
@@ -56,7 +55,11 @@ export default function Comunidad() {
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Tarjeta numero={datos.familias_con_plan} texto="familias con su plan listo" />
             <Tarjeta numero={datos.vecinos_que_ayudan} texto="vecinos que pueden ayudar" />
-            <Tarjeta numero={datos.pedidos_activos.length} texto="pedidos de ayuda activos" acento />
+            <Tarjeta
+              numero={datos.pedidos_activos.length}
+              texto="piden ayuda para prepararse"
+              acento
+            />
             <Tarjeta numero={datos.pedidos_resueltos} texto="pedidos ya resueltos" />
           </div>
 
@@ -76,7 +79,9 @@ export default function Comunidad() {
 
           <section className="tarjeta mt-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="display text-[21px] leading-tight">Pedidos de ayuda, por prioridad</h2>
+              <h2 className="display text-[21px] leading-tight">
+                Piden ayuda para prepararse
+              </h2>
               <a
                 href="/api/comunidad?csv=1"
                 className="rounded-xl bg-agua text-white font-bold px-3 py-2 text-sm shrink-0"
@@ -90,7 +95,7 @@ export default function Comunidad() {
             </p>
             {datos.pedidos_activos.length === 0 ? (
               <p className="mt-4 text-lg font-bold text-verde">
-                No hay pedidos de ayuda activos ahora mismo.
+                Por ahora nadie pidió ayuda para prepararse.
               </p>
             ) : (
               <ul className="mt-3 divide-y divide-agua-claro">
@@ -115,10 +120,11 @@ export default function Comunidad() {
           </section>
 
           <section className="mt-6 rounded-2xl bg-agua-claro border-2 border-agua p-5">
-            <h2 className="display text-[21px] leading-tight text-profundo">Sumá tu casa al censo</h2>
+            <h2 className="display text-[21px] leading-tight text-profundo">
+              Sumá tu casa al censo
+            </h2>
             <p className="text-lg mt-1">
-              Cada familia con plan es una familia menos improvisando cuando sube el agua.
-              Armar el tuyo lleva 3 minutos.
+              Armar tu plan lleva 3 minutos y suma a tu barrio a la red.
             </p>
             <div className="mt-4 flex flex-col sm:flex-row gap-3">
               <Link href="/plan/nuevo" className="btn-primario flex-1">

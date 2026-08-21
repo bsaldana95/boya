@@ -56,6 +56,7 @@ export interface Oferta {
   id: number;
   nombre: string;
   categorias: CategoriaOferta[];
+  detalle: string | null; // texto libre: "tengo una escalera y un carro"
   lat: number;
   lng: number;
   activo: boolean;

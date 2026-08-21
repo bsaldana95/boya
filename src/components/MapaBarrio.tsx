@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import { useEffect, useRef, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MUNICIPIO } from "@/lib/config";
@@ -23,6 +23,28 @@ function iconoPunto(color: string, pulso: boolean, tam = 22) {
 const iconoRojo = () => iconoPunto("#d9342b", true, 24);
 const iconoVerde = () => iconoPunto("#1e8e5a", false, 20);
 const iconoElegido = () => iconoPunto("#ff6b35", true, 26);
+
+// Encuadre automático: la primera vez que llegan puntos, el mapa se abre
+// mostrándolos todos. Después no vuelve a moverse solo (no le pelea al usuario).
+function Encuadre({ puntos }: { puntos: { lat: number; lng: number }[] }) {
+  const mapa = useMap();
+  const yaEncuadro = useRef(false);
+
+  useEffect(() => {
+    if (yaEncuadro.current || puntos.length === 0) return;
+    yaEncuadro.current = true;
+    if (puntos.length === 1) {
+      mapa.setView([puntos[0].lat, puntos[0].lng], 15);
+      return;
+    }
+    mapa.fitBounds(
+      L.latLngBounds(puntos.map((p) => [p.lat, p.lng] as [number, number])),
+      { padding: [26, 26], maxZoom: 15 },
+    );
+  }, [mapa, puntos]);
+
+  return null;
+}
 
 function ClickHandler({ onPick }: { onPick?: (lat: number, lng: number) => void }) {
   useMapEvents({
@@ -122,6 +144,7 @@ export default function MapaBarrio({
           maxZoom={20}
         />
         {radar && <CapaRadar onFrame={setFrameRadar} />}
+        {!eligiendo && <Encuadre puntos={[...pedidos, ...ofertas]} />}
         {eligiendo && <ClickHandler onPick={onPick} />}
         {posElegida && (
           <Marker position={[posElegida.lat, posElegida.lng]} icon={iconoElegido()} />
@@ -175,6 +198,7 @@ export default function MapaBarrio({
                     <li key={c}>• {etiquetaOferta(c)}</li>
                   ))}
                 </ul>
+                {o.detalle && <p className="mt-1 text-gris">{o.detalle}</p>}
               </div>
             </Popup>
           </Marker>

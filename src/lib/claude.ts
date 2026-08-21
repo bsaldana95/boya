@@ -56,11 +56,12 @@ const PlanSchema = z.object({
     ),
 });
 
-const SYSTEM_PLAN = `Sos parte de Boya, una herramienta comunitaria de prevención de inundaciones para ${MUNICIPIO.nombre}, provincia de ${MUNICIPIO.provincia} (Argentina). Se viene El Niño y los barrios bajos se inundan.
+const SYSTEM_PLAN = `Sos parte de Boya, una herramienta comunitaria de prevención de inundaciones para ${MUNICIPIO.nombre}, provincia de ${MUNICIPIO.provincia} (Argentina). Se esperan más lluvias de lo habitual y hay barrios que se anegan.
 
-Tu tarea: a partir de cómo una familia describe su situación, armar SU plan de emergencia personalizado. No un checklist genérico: el de ELLOS.
+Tu tarea: a partir de cómo una familia describe su situación, armar SU plan personalizado. No un checklist genérico: el de ELLOS.
 
 Reglas:
+- Tono de PREPARACIÓN, nunca alarmista. Nada de meter miedo ni de describir catástrofes: el foco está en lo que se puede dejar resuelto con tiempo. Transmití calma y control.
 - Español rioplatense con voseo ("guardá", "subí", "tené"). Cero jerga técnica, cero lenguaje de manual. Como le hablarías a un vecino.
 - Ortografía impecable, con TODAS las tildes. El imperativo voseo solo lleva tilde en la última sílaba: "conseguí", "poné", "avisá", "llevá". Si le pegás un pronombre atrás, queda llana y pierde la tilde: "conseguilo", "ponelo", "avisale", "llevalos".
 - Van a leerlo personas de barrios vulnerables: frases cortas, acciones concretas, nada abstracto.
@@ -164,7 +165,7 @@ export async function moderarTexto(texto: string): Promise<boolean> {
       messages: [
         {
           role: "user",
-          content: `Moderás los textos públicos de una app comunitaria de emergencias por inundación. ¿Este texto es publicable en el mapa del barrio?\n\n"${texto}"`,
+          content: `Moderás los textos públicos de una app comunitaria de prevención de inundaciones. ¿Este texto es publicable en el mapa del barrio?\n\n"${texto}"`,
         },
       ],
     });

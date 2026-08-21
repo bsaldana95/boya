@@ -1,12 +1,24 @@
 // Configuración del piloto: Campana, Provincia de Buenos Aires.
 // Para llevar Boya a otra ciudad alcanza con editar este archivo.
 
+// Barrios reales de Campana con sus coordenadas (relevados de OpenStreetMap),
+// para que lo que dice el censo coincida con dónde aparece en el mapa.
+export const BARRIOS = [
+  { nombre: "San Cayetano", lat: -34.15604, lng: -59.00627 },
+  { nombre: "Santa Lucía", lat: -34.14672, lng: -59.00572 },
+  { nombre: "Barrio Dálmine", lat: -34.16101, lng: -58.97464 },
+  { nombre: "Villa Nueva", lat: -34.1821, lng: -58.96719 },
+  { nombre: "Las Acacias", lat: -34.19729, lng: -58.96633 },
+  { nombre: "Lubo", lat: -34.18735, lng: -58.9381 },
+  { nombre: "Centro", lat: -34.1633, lng: -58.9592 },
+] as const;
+
 export const MUNICIPIO = {
   nombre: "Campana",
   provincia: "Buenos Aires",
-  // Centro del mapa (ciudad de Campana) y zoom inicial
-  centro: { lat: -34.1633, lng: -58.9592 },
-  zoom: 14,
+  // Centro y zoom que encuadran todos los barrios del piloto
+  centro: { lat: -34.1715, lng: -58.972 },
+  zoom: 13,
   // Palabras que identifican a la zona en las alertas del SMN (áreas CAP)
   zonasAlertaSMN: ["Campana", "Zárate", "Exaltación de la Cruz", "Escobar"],
   telefonos: [
@@ -16,22 +28,37 @@ export const MUNICIPIO = {
     { nombre: "Bomberos", numero: "100" },
     { nombre: "Emergencias médicas", numero: "107" },
   ],
-  // Barrios con riesgo hídrico documentado (obras/censo 2026) + resto
-  barrios: [
-    "San Cayetano",
-    "San Luciano",
-    "Los Pioneros",
-    "Canal Irigoyen / zona ribereña",
-    "Centro",
-    "Otro barrio de Campana",
-  ],
+  barrios: [...BARRIOS.map((b) => b.nombre), "Otro barrio de Campana"],
 } as const;
 
+// Con qué necesita una mano una familia PARA PREPARARSE. Boya es prevención:
+// todo esto se pide y se resuelve antes de que llueva, no durante la inundación.
 export const CATEGORIAS_PEDIDO = [
-  { id: "agua_en_casa", etiqueta: "Me entra agua a la casa", icono: "agua" },
-  { id: "necesito_salir", etiqueta: "Necesito salir de acá", icono: "salir" },
-  { id: "persona_mayor", etiqueta: "Persona mayor o enferma", icono: "persona" },
-  { id: "otro", etiqueta: "Otra urgencia", icono: "sos" },
+  {
+    id: "levantar_cosas",
+    etiqueta: "Ayuda para levantar las cosas",
+    ayuda: "Subir muebles, heladera o herramientas",
+    icono: "levantar",
+  },
+  {
+    id: "persona_mayor",
+    etiqueta: "Vivo con una persona mayor o enferma",
+    ayuda: "Para organizar cómo sale a tiempo",
+    icono: "persona",
+  },
+  {
+    id: "sin_transporte",
+    etiqueta: "No tengo cómo salir si hay que evacuar",
+    ayuda: "Necesito coordinar con alguien que tenga vehículo",
+    icono: "salir",
+  },
+  {
+    id: "materiales",
+    etiqueta: "Me faltan materiales",
+    ayuda: "Tarimas, bolsas, bomba, cinta",
+    icono: "herramientas",
+  },
+  { id: "otro", etiqueta: "Otra cosa", ayuda: "Contanos qué necesitás", icono: "mano" },
 ] as const;
 
 export type CategoriaPedido = (typeof CATEGORIAS_PEDIDO)[number]["id"];
@@ -46,13 +73,15 @@ export const CATEGORIAS_OFERTA = [
 
 export type CategoriaOferta = (typeof CATEGORIAS_OFERTA)[number]["id"];
 
-// Prioridad para el panel: más alto = más urgente
+// Orden del panel: primero lo que más tarda en resolverse si no se prevé
 export const PESO_CATEGORIA: Record<CategoriaPedido, number> = {
   persona_mayor: 3,
-  agua_en_casa: 2,
-  necesito_salir: 2,
+  sin_transporte: 3,
+  levantar_cosas: 2,
+  materiales: 2,
   otro: 1,
 };
 
-// Un pedido de ayuda expira a las 12 horas si nadie lo resuelve
-export const HORAS_EXPIRACION_PEDIDO = 12;
+// Un pedido queda en el mapa 3 días: hay tiempo de sobra para coordinar
+// entre vecinos antes de que llueva, y el mapa no se llena de cosas viejas.
+export const HORAS_EXPIRACION_PEDIDO = 72;

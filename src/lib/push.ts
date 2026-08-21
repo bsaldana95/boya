@@ -83,13 +83,13 @@ export async function avisarAlerta(alerta: AlertaSMN): Promise<number> {
   );
   return enviarATodos(subs, {
     titulo: `Alerta del SMN: ${alerta.titulo}`,
-    cuerpo: "Hay alerta para tu zona. Abrí Boya para ver qué hacer.",
+    cuerpo: "Hay alerta para tu zona. Abrí Boya y mirá tu plan.",
     url: "/",
     tag: `alerta-${alerta.id_cap}`,
   });
 }
 
-// Botón de pánico apretado → a los vecinos cercanos que ofrecen ayuda
+// Alguien pidió una mano → a los vecinos cercanos que ofrecieron ayudar
 export async function avisarPedidoCercano(pedido: {
   id: number;
   lat: number;
@@ -108,9 +108,9 @@ export async function avisarPedidoCercano(pedido: {
     return Math.sqrt(dLat * dLat + dLng * dLng) <= RADIO_RED_KM;
   });
   return enviarATodos(cerca, {
-    titulo: "Un vecino cerca tuyo necesita ayuda",
-    cuerpo: `${pedido.etiqueta}. Abrí el mapa y avisá si podés ir.`,
-    url: "/",
+    titulo: "Un vecino cerca tuyo necesita una mano",
+    cuerpo: `${pedido.etiqueta}. Abrí el mapa y avisá si podés ayudar.`,
+    url: "/mapa",
     tag: `pedido-${pedido.id}`,
   });
 }
@@ -127,9 +127,9 @@ export async function avisarEnCamino(pedido: Pick<Pedido, "id" | "en_camino"> & 
   if (subs.length === 0) return 0;
   const cuantos = pedido.en_camino;
   return enviarATodos(subs, {
-    titulo: cuantos === 1 ? "Un vecino está en camino" : `${cuantos} vecinos están en camino`,
-    cuerpo: "Vieron tu pedido en el mapa y van para allá.",
-    url: "/",
+    titulo: cuantos === 1 ? "Un vecino te va a dar una mano" : `${cuantos} vecinos te van a dar una mano`,
+    cuerpo: "Vieron tu pedido en el mapa y avisaron que van.",
+    url: "/mapa",
     tag: `encamino-${pedido.id}`,
   });
 }
