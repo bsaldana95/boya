@@ -114,7 +114,10 @@ export async function instruccionesAlerta(
   const InstruccionesSchema = z.object({
     instrucciones: z
       .array(z.string())
-      .describe("4 a 6 acciones concretas para las próximas horas, en voseo"),
+      .describe(
+        "4 a 6 acciones concretas para las próximas horas, en voseo. Cada una es UNA " +
+          "sola oración de 20 palabras como máximo: se leen de un vistazo, apurado.",
+      ),
   });
 
   const response = await client.messages.parse({
@@ -135,7 +138,9 @@ La familia es: ${plan.resumen}
 Integrantes: ${plan.integrantes.join(", ")}
 Su situación: "${datos.descripcion}" (barrio ${datos.barrio})
 
-Convertí esta alerta en SUS instrucciones concretas para las próximas horas. Priorizá personas vulnerables y mascotas si las hay. Nada genérico: qué tiene que hacer ESTA familia hoy.`,
+Convertí esta alerta en SUS instrucciones concretas para las próximas horas. Priorizá personas vulnerables y mascotas si las hay. Nada genérico: qué tiene que hacer ESTA familia hoy.
+
+IMPORTANTE: se leen en el celular, apurado y con lluvia. Cada instrucción es UNA oración corta (20 palabras máximo), empezando por el verbo. Nada de párrafos ni de explicaciones: la acción y listo.`,
       },
     ],
   });
