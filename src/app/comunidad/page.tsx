@@ -41,7 +41,7 @@ export default function Comunidad() {
         </Link>
       </header>
 
-      <h1 className="text-3xl font-black mt-4">Cómo viene el barrio</h1>
+      <h1 className="display text-[34px] mt-4 leading-[1.08]">Cómo viene el barrio</h1>
       <p className="text-gris text-lg mt-2">
         El censo de {MUNICIPIO.nombre} en Boya: cuántas familias ya tienen su plan,
         cuántos vecinos se ofrecieron a dar una mano y qué está pasando ahora mismo.
@@ -62,7 +62,7 @@ export default function Comunidad() {
 
           {datos.familias_por_barrio.length > 0 && (
             <section className="tarjeta mt-5">
-              <h2 className="text-xl font-black">Familias con plan, por barrio</h2>
+              <h2 className="display text-[21px] leading-tight">Familias con plan, por barrio</h2>
               <ul className="mt-3 space-y-2">
                 {datos.familias_por_barrio.map((f) => (
                   <li key={f.barrio} className="flex justify-between text-lg">
@@ -76,7 +76,7 @@ export default function Comunidad() {
 
           <section className="tarjeta mt-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xl font-black">Pedidos de ayuda, por prioridad</h2>
+              <h2 className="display text-[21px] leading-tight">Pedidos de ayuda, por prioridad</h2>
               <a
                 href="/api/comunidad?csv=1"
                 className="rounded-xl bg-agua text-white font-bold px-3 py-2 text-sm shrink-0"
@@ -115,7 +115,7 @@ export default function Comunidad() {
           </section>
 
           <section className="mt-6 rounded-2xl bg-agua-claro border-2 border-agua p-5">
-            <h2 className="text-xl font-black text-profundo">Sumá tu casa al censo</h2>
+            <h2 className="display text-[21px] leading-tight text-profundo">Sumá tu casa al censo</h2>
             <p className="text-lg mt-1">
               Cada familia con plan es una familia menos improvisando cuando sube el agua.
               Armar el tuyo lleva 3 minutos.
@@ -145,9 +145,24 @@ function Tarjeta({
   acento?: boolean;
 }) {
   return (
-    <div className={`tarjeta ${acento ? "border-2 border-rojo" : ""}`}>
-      <p className={`text-4xl font-black ${acento ? "text-rojo" : "text-agua"}`}>{numero}</p>
-      <p className="text-gris font-semibold mt-1 leading-tight">{texto}</p>
+    <div
+      className={`tarjeta relative overflow-hidden ${acento ? "!border-rojo/30" : ""}`}
+    >
+      {/* Halo de color detrás del número: da jerarquía sin cargar la tarjeta */}
+      <span
+        aria-hidden="true"
+        className={`absolute -top-8 -left-6 h-24 w-24 rounded-full blur-2xl ${
+          acento ? "bg-rojo/15" : "bg-agua/10"
+        }`}
+      />
+      <p
+        className={`display relative text-[42px] leading-none ${
+          acento ? "text-rojo" : "text-agua"
+        }`}
+      >
+        {numero}
+      </p>
+      <p className="relative text-gris font-semibold mt-1.5 leading-tight">{texto}</p>
     </div>
   );
 }

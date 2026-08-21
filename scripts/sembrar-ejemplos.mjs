@@ -79,12 +79,12 @@ const FAMILIAS = [
 const OFERTAS = [
   { nombre: "Raúl", categorias: ["planta_alta", "manos"], lat: -34.17, lng: -58.965 },
   { nombre: "Vanesa", categorias: ["vehiculo", "lugar"], lat: -34.166, lng: -58.972 },
-  { nombre: "Doña Coca", categorias: ["planta_alta", "lugar"], lat: -34.173, lng: -58.961 },
-  { nombre: "El Negro", categorias: ["vehiculo", "herramientas", "manos"], lat: -34.16, lng: -58.951 },
+  { nombre: "Claudia", categorias: ["planta_alta", "lugar"], lat: -34.173, lng: -58.961 },
+  { nombre: "Sergio", categorias: ["vehiculo", "herramientas", "manos"], lat: -34.16, lng: -58.951 },
   { nombre: "Marisa", categorias: ["herramientas"], lat: -34.169, lng: -58.958 },
-  { nombre: "Club San Cayetano", categorias: ["lugar", "manos"], lat: -34.1721, lng: -58.9695 },
+  { nombre: "Patricia", categorias: ["lugar", "manos"], lat: -34.1721, lng: -58.9695 },
   { nombre: "Julián", categorias: ["manos"], lat: -34.1594, lng: -58.9532 },
-  { nombre: "Ferretería Don Pepe", categorias: ["herramientas"], lat: -34.1645, lng: -58.9578 },
+  { nombre: "Gustavo", categorias: ["herramientas"], lat: -34.1645, lng: -58.9578 },
 ];
 
 const PLAN_MUESTRA = {

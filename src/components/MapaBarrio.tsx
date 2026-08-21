@@ -14,8 +14,8 @@ function iconoPunto(color: string, pulso: boolean, tam = 22) {
     iconSize: [tam, tam],
     iconAnchor: [tam / 2, tam / 2],
     html: `<div style="position:relative;width:${tam}px;height:${tam}px">
-      ${pulso ? `<div style="position:absolute;inset:-8px;border-radius:9999px;background:${color};opacity:.3;animation:boyaPulso 1.6s ease-out infinite"></div>` : ""}
-      <div style="position:absolute;inset:0;border-radius:9999px;background:${color};border:3px solid white;box-shadow:0 1px 6px rgba(0,0,0,.4)"></div>
+      ${pulso ? `<div style="position:absolute;inset:-10px;border-radius:9999px;background:${color};opacity:.28;animation:boyaPulso 1.9s cubic-bezier(.2,.8,.2,1) infinite"></div>` : ""}
+      <div style="position:absolute;inset:0;border-radius:9999px;background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), transparent 58%), ${color};border:3px solid #fff;box-shadow:0 2px 4px rgba(6,29,47,.28), 0 6px 14px rgba(6,29,47,.28)"></div>
     </div>`,
   });
 }
@@ -100,18 +100,26 @@ export default function MapaBarrio({
 
   return (
     <>
-      <style>{`@keyframes boyaPulso{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.6);opacity:0}}
-      .leaflet-popup-content-wrapper{border-radius:16px;font-family:inherit}
-      .leaflet-popup-content{margin:14px 16px;font-size:15px}`}</style>
+      <style>{`@keyframes boyaPulso{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.75);opacity:0}}
+      @media (prefers-reduced-motion: reduce){@keyframes boyaPulso{0%,100%{transform:scale(1);opacity:.3}}}
+      .leaflet-popup-content-wrapper{border-radius:18px;font-family:inherit;box-shadow:0 4px 8px rgb(6 29 47/.1),0 24px 48px rgb(6 29 47/.18);border:1px solid rgb(14 58 92/.07)}
+      .leaflet-popup-content{margin:15px 17px;font-size:15px}
+      .leaflet-popup-tip{box-shadow:none}
+      .leaflet-container{background:var(--agua-claro)}
+      .leaflet-control-attribution{font-size:10px;border-radius:8px 0 0 0}`}</style>
       <MapContainer
         center={[MUNICIPIO.centro.lat, MUNICIPIO.centro.lng]}
         zoom={MUNICIPIO.zoom}
         className="h-full w-full"
         zoomControl={false}
       >
+        {/* Basemap sobrio (CARTO Voyager): con menos ruido de color, los puntos
+            rojos y verdes se leen de un vistazo. */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          maxZoom={20}
         />
         {radar && <CapaRadar onFrame={setFrameRadar} />}
         {eligiendo && <ClickHandler onPick={onPick} />}

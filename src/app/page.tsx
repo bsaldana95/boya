@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { EstadoCielo } from "@/components/EstadoCielo";
-import { Marca } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
+import { Ola } from "@/components/Ola";
 import { MUNICIPIO } from "@/lib/config";
 import { activarAvisos, estadoAvisos, type EstadoAvisos } from "@/lib/push-cliente";
+import { horaCorta, nivelAlerta } from "@/lib/texto";
 import type { AlertaSMN } from "@/lib/types";
 
 // Inicio: lo primero no es el mapa, es prepararse. Desde acá se llega a todo
@@ -50,73 +51,173 @@ export default function Inicio() {
     }
   }
 
+  const nivel = alerta ? nivelAlerta(alerta.severidad) : null;
+
   return (
     <main className="flex-1 flex flex-col pb-36">
-      <header className="bg-white/95 border-b border-agua-claro px-4 py-3 flex justify-center">
-        <Marca size={34} />
+      {/* ── Hero: el agua profunda, la boya que flota y el estado del cielo ── */}
+      <header className="agua-profunda grano relative overflow-hidden text-white">
+        <div className="relative z-10 mx-auto w-full max-w-2xl px-5 pt-7 pb-2">
+          <div className="entra flex items-center gap-3">
+            <span className="flota inline-block">
+              <Logo size={44} />
+            </span>
+            <span className="display text-[34px] leading-none text-white">Boya</span>
+          </div>
+
+          <h1
+            className="entra display mt-6 text-[34px] leading-[1.06] text-white"
+            style={{ "--demora": "70ms" } as React.CSSProperties}
+          >
+            Cuando el agua llega,
+            <br />
+            ya es tarde para organizarse.
+          </h1>
+          <p
+            className="entra mt-3 text-[17px] leading-snug text-agua-claro"
+            style={{ "--demora": "140ms" } as React.CSSProperties}
+          >
+            Se espera un El Niño fuerte, con más lluvias entre septiembre y diciembre.
+            Boya prepara a tu familia y organiza a tu barrio <strong className="text-white">antes</strong>.
+          </p>
+
+          {/* Estado del cielo, en vidrio sobre el agua */}
+          <div
+            className="entra mt-5 mb-7"
+            style={{ "--demora": "210ms" } as React.CSSProperties}
+          >
+            {alerta && nivel ? (
+              <Link
+                href={tengoPlan ? `/plan/${tengoPlan}` : "/plan/nuevo"}
+                className="pastilla-vidrio block rounded-2xl p-3.5"
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span
+                      className="absolute inline-flex h-full w-full rounded-full opacity-70 animate-ping"
+                      style={{ background: nivel.color }}
+                    />
+                    <span
+                      className="relative inline-flex h-2.5 w-2.5 rounded-full"
+                      style={{ background: nivel.color }}
+                    />
+                  </span>
+                  <span
+                    className="text-[11px] font-black tracking-wider px-2 py-0.5 rounded-md"
+                    style={{ background: nivel.color }}
+                  >
+                    {nivel.texto}
+                  </span>
+                  {alerta.es_demo && (
+                    <span className="text-[11px] font-bold text-agua-claro border border-white/25 rounded-md px-1.5 py-0.5">
+                      DEMO · alerta real archivada
+                    </span>
+                  )}
+                  {chequeado && (
+                    <span className="ml-auto text-[11px] text-agua-claro font-semibold">
+                      {horaCorta(chequeado)}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1.5 font-black leading-tight">{alerta.titulo}</p>
+                <p className="text-sm text-agua-claro leading-snug">
+                  Alerta del SMN para {MUNICIPIO.nombre}.{" "}
+                  <span className="text-naranja font-bold underline">
+                    {tengoPlan ? "Ver qué hacer" : "Armá tu plan"}
+                  </span>
+                </p>
+              </Link>
+            ) : (
+              <div className="pastilla-vidrio flex items-center gap-2.5 rounded-2xl px-4 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-verde shrink-0" aria-hidden="true" />
+                <p className="text-sm font-bold">Sin alertas del SMN en tu zona</p>
+                {chequeado && (
+                  <p className="ml-auto text-xs text-agua-claro font-semibold">
+                    {horaCorta(chequeado)}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <Ola className="relative z-10 -mb-px" />
       </header>
 
-      <EstadoCielo alerta={alerta} chequeado={chequeado} tengoPlan={tengoPlan} />
-
-      <div className="mx-auto w-full max-w-2xl px-4">
-        {/* Qué es Boya, en tres líneas */}
-        <section className="mt-5">
-          <h1 className="text-[26px] leading-tight font-black text-profundo">
-            Preparate hoy para la inundación que puede venir
-          </h1>
-          <p className="text-gris text-lg mt-2 leading-snug">
-            Este año se espera un El Niño fuerte, con más lluvias entre septiembre y
-            diciembre. Boya te ayuda a llegar preparado: tu familia con un plan, tu
-            barrio organizado y las alertas del SMN en el bolsillo.
-          </p>
-        </section>
-
+      <div className="mx-auto w-full max-w-2xl px-5">
         {/* Acción principal: el plan */}
         <Link
           href={tengoPlan ? `/plan/${tengoPlan}` : "/plan/nuevo"}
-          className="mt-5 block rounded-2xl bg-naranja text-white p-5 shadow-lg shadow-naranja/30 active:scale-[0.99] transition-transform"
+          className="entra btn-primario tarjeta-tocable -mt-3 flex w-full items-center gap-3.5 !rounded-3xl !px-5 !py-5 text-left"
+          style={{ "--demora": "280ms" } as React.CSSProperties}
         >
-          <div className="flex items-center gap-3">
+          <span className="rounded-2xl bg-white/20 p-2.5 shrink-0">
             <IconoPlan />
-            <div className="flex-1">
-              <p className="text-xl font-black leading-tight">
-                {tengoPlan ? "Ver mi plan" : "Armá tu plan"}
-              </p>
-              <p className="text-white/90 leading-snug mt-0.5">
-                {tengoPlan
-                  ? "Tu plan familiar, siempre a mano (funciona sin señal)."
-                  : "Contanos cómo vive tu familia y en 3 minutos tenés tu plan hecho a medida."}
-              </p>
-            </div>
-            <span className="text-2xl font-black" aria-hidden="true">›</span>
-          </div>
+          </span>
+          <span className="flex-1">
+            <span className="display block text-[21px] leading-tight text-white">
+              {tengoPlan ? "Ver mi plan" : "Armá el plan de tu familia"}
+            </span>
+            <span className="block text-[15px] font-semibold leading-snug text-white/90 mt-0.5">
+              {tengoPlan
+                ? "Siempre a mano, y funciona sin señal."
+                : "Contanos cómo viven y en 3 minutos lo tenés."}
+            </span>
+          </span>
+          <span className="text-2xl font-black text-white/80" aria-hidden="true">›</span>
         </Link>
 
         {/* El resto de los accesos */}
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <Acceso href="/mapa" titulo="Mapa del barrio" detalle="Quién necesita y quién puede ayudar">
+          <Acceso
+            href="/mapa"
+            titulo="Mapa del barrio"
+            detalle="Quién necesita y quién puede ayudar"
+            demora={340}
+          >
             <IconoMapa />
           </Acceso>
-          <Acceso href="/mapa?ofrecer=1" titulo="Puedo ayudar" detalle="Sumate a la red del barrio" color="verde">
+          <Acceso
+            href="/mapa?ofrecer=1"
+            titulo="Puedo ayudar"
+            detalle="Sumate a la red del barrio"
+            color="verde"
+            demora={390}
+          >
             <IconoManos />
           </Acceso>
-          <Acceso href="/comunidad" titulo="Comunidad" detalle="Cómo viene la preparación del barrio">
+          <Acceso
+            href="/comunidad"
+            titulo="Comunidad"
+            detalle="Cómo viene la preparación"
+            demora={440}
+          >
             <IconoComunidad />
           </Acceso>
-          <Acceso href="/telefonos" titulo="Teléfonos útiles" detalle="Emergencias y Defensa Civil">
+          <Acceso
+            href="/telefonos"
+            titulo="Teléfonos útiles"
+            detalle="Emergencias y Defensa Civil"
+            demora={490}
+          >
             <IconoTelefono />
           </Acceso>
         </div>
 
         {/* Avisos */}
         {avisos === "disponible" && (
-          <section className="tarjeta mt-4 flex items-center gap-3">
-            <IconoCampana />
+          <section
+            className="entra tarjeta mt-3 flex items-center gap-3"
+            style={{ "--demora": "540ms" } as React.CSSProperties}
+          >
+            <span className="rounded-2xl bg-agua-claro p-2.5 text-agua shrink-0">
+              <IconoCampana />
+            </span>
             <div className="flex-1">
-              <p className="font-black text-profundo leading-tight">Activá los avisos</p>
-              <p className="text-gris leading-snug">
-                Te avisamos cuando el SMN saca una alerta para {MUNICIPIO.nombre} y cuando
-                un vecino cerca tuyo necesita ayuda.
+              <p className="display text-[17px] leading-tight text-profundo">
+                Activá los avisos
+              </p>
+              <p className="text-gris leading-snug text-[15px]">
+                Te avisamos si el SMN saca una alerta y si un vecino cerca necesita ayuda.
               </p>
             </div>
             <button
@@ -130,10 +231,15 @@ export default function Inicio() {
           </section>
         )}
         {avisos === "instalar_iphone" && (
-          <section className="tarjeta mt-4 flex items-center gap-3">
-            <IconoCampana />
-            <p className="text-gris leading-snug flex-1">
-              <span className="font-black text-profundo">Para recibir avisos en iPhone: </span>
+          <section
+            className="entra tarjeta mt-3 flex items-center gap-3"
+            style={{ "--demora": "540ms" } as React.CSSProperties}
+          >
+            <span className="rounded-2xl bg-agua-claro p-2.5 text-agua shrink-0">
+              <IconoCampana />
+            </span>
+            <p className="text-gris leading-snug flex-1 text-[15px]">
+              <span className="display text-[17px] text-profundo">Avisos en iPhone: </span>
               tocá Compartir abajo y después «Agregar a inicio». Abrí Boya desde ese ícono.
             </p>
           </section>
@@ -141,27 +247,36 @@ export default function Inicio() {
 
         {/* Cómo viene el barrio */}
         {resumen && (resumen.familias > 0 || resumen.ayudan > 0) && (
-          <p className="text-center text-gris mt-5">
-            En {MUNICIPIO.nombre} ya hay{" "}
-            <span className="font-black text-profundo">{resumen.familias}</span>{" "}
-            {resumen.familias === 1 ? "familia" : "familias"} con su plan y{" "}
-            <span className="font-black text-verde">{resumen.ayudan}</span>{" "}
-            {resumen.ayudan === 1 ? "vecino" : "vecinos"} listos para dar una mano.
-          </p>
+          <Link
+            href="/comunidad"
+            className="entra mt-4 flex items-stretch gap-3 rounded-2xl border-2 border-dashed border-agua/25 p-4"
+            style={{ "--demora": "590ms" } as React.CSSProperties}
+          >
+            <Cifra numero={resumen.familias} texto={resumen.familias === 1 ? "familia con plan" : "familias con plan"} />
+            <span className="w-px bg-agua/15" aria-hidden="true" />
+            <Cifra
+              numero={resumen.ayudan}
+              texto={resumen.ayudan === 1 ? "vecino puede ayudar" : "vecinos pueden ayudar"}
+              verde
+            />
+          </Link>
         )}
 
-        <p className="text-center text-sm text-gris mt-5">
-          Gratis, sin registro. Lo que contás de tu familia queda solo en tu plan privado.
+        <p className="text-center text-sm text-gris mt-5 leading-snug">
+          Gratis y sin registro. Lo que contás de tu familia queda solo en tu plan privado.
         </p>
       </div>
 
       {/* La emergencia, siempre a un toque */}
-      <div className="fixed bottom-0 inset-x-0 z-[1000] bg-white border-t border-agua-claro p-3 pb-4">
+      <div className="fixed bottom-0 inset-x-0 z-[1000] border-t border-agua-claro bg-white/95 backdrop-blur p-3 pb-4">
         <div className="mx-auto w-full max-w-2xl flex gap-3">
           <Link href="/mapa?panico=1" className="btn-panico flex-[2] text-xl">
             NECESITO AYUDA
           </Link>
-          <Link href="/mapa?ofrecer=1" className="btn flex-1 bg-verde text-white">
+          <Link
+            href="/mapa?ofrecer=1"
+            className="btn flex-1 bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
+          >
             Puedo ayudar
           </Link>
         </div>
@@ -170,27 +285,57 @@ export default function Inicio() {
   );
 }
 
+function Cifra({
+  numero,
+  texto,
+  verde,
+}: {
+  numero: number;
+  texto: string;
+  verde?: boolean;
+}) {
+  return (
+    <span className="flex-1 text-center">
+      <span
+        className={`display block text-[30px] leading-none ${verde ? "text-verde" : "text-agua"}`}
+      >
+        {numero}
+      </span>
+      <span className="block text-[13px] font-bold text-gris leading-tight mt-1">{texto}</span>
+    </span>
+  );
+}
+
 function Acceso({
   href,
   titulo,
   detalle,
   color = "agua",
+  demora,
   children,
 }: {
   href: string;
   titulo: string;
   detalle: string;
   color?: "agua" | "verde";
+  demora: number;
   children: React.ReactNode;
 }) {
   return (
     <Link
       href={href}
-      className="tarjeta flex flex-col active:scale-[0.98] transition-transform"
+      className="entra tarjeta tarjeta-tocable flex flex-col !p-4"
+      style={{ "--demora": `${demora}ms` } as React.CSSProperties}
     >
-      <span className={color === "verde" ? "text-verde" : "text-agua"}>{children}</span>
-      <span className="font-black text-profundo mt-2 leading-tight">{titulo}</span>
-      <span className="text-gris text-sm leading-snug mt-0.5">{detalle}</span>
+      <span
+        className={`rounded-2xl p-2.5 w-fit ${
+          color === "verde" ? "bg-verde/10 text-verde" : "bg-agua-claro text-agua"
+        }`}
+      >
+        {children}
+      </span>
+      <span className="display text-[17px] text-profundo mt-2.5 leading-tight">{titulo}</span>
+      <span className="text-gris text-[14px] leading-snug mt-0.5">{detalle}</span>
     </Link>
   );
 }
@@ -204,14 +349,14 @@ const trazo = {
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
-  width: 28,
-  height: 28,
+  width: 24,
+  height: 24,
   viewBox: "0 0 24 24",
 };
 
 function IconoPlan() {
   return (
-    <svg {...trazo} width={34} height={34} className="shrink-0">
+    <svg {...trazo} width={28} height={28} className="text-white">
       <path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
       <path d="M14 3v5h5M9 13l2 2 4-4" />
     </svg>
@@ -254,7 +399,7 @@ function IconoTelefono() {
 
 function IconoCampana() {
   return (
-    <svg {...trazo} className="shrink-0 text-agua">
+    <svg {...trazo}>
       <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2 2 0 0 0 4 0" />
     </svg>
   );

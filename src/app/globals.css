@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta Boya: agua profunda, crema de arena y naranja salvavidas */
+  /* Paleta Boya: el agua de profundo a superficie, la arena y el naranja salvavidas */
+  --abismo: #061d2f;
   --profundo: #0e3a5c;
   --agua: #16628f;
+  --agua-brillo: #2b8cc4;
   --agua-claro: #e3eef5;
   --crema: #faf4e8;
   --blanco: #ffffff;
@@ -12,11 +14,18 @@
   --rojo: #d9342b;
   --verde: #1e8e5a;
   --gris: #5b6b77;
+
+  /* Sombras en dos capas: contacto + difusión (dan volumen real, no un blur plano) */
+  --sombra-suave: 0 1px 2px rgb(6 29 47 / 0.06), 0 4px 14px rgb(6 29 47 / 0.06);
+  --sombra-media: 0 2px 4px rgb(6 29 47 / 0.08), 0 14px 32px rgb(6 29 47 / 0.12);
+  --sombra-alta: 0 4px 8px rgb(6 29 47 / 0.1), 0 24px 48px rgb(6 29 47 / 0.18);
 }
 
 @theme inline {
+  --color-abismo: var(--abismo);
   --color-profundo: var(--profundo);
   --color-agua: var(--agua);
+  --color-agua-brillo: var(--agua-brillo);
   --color-agua-claro: var(--agua-claro);
   --color-crema: var(--crema);
   --color-naranja: var(--naranja);
@@ -25,33 +34,202 @@
   --color-verde: var(--verde);
   --color-gris: var(--gris);
   --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-nunito), system-ui, sans-serif;
 }
 
 body {
   background: var(--crema);
   color: var(--profundo);
   font-family: var(--font-nunito), system-ui, sans-serif;
+  /* La app se toca, no se selecciona: evita el resaltado azul al tocar */
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Botones grandes y táctiles: la app se usa con el pulgar, apurado y con lluvia */
+/* Títulos: geométrica y apretada. El cuerpo sigue en Nunito, que se lee mejor. */
+.display {
+  font-family: var(--font-outfit), var(--font-nunito), system-ui, sans-serif;
+  letter-spacing: -0.028em;
+  font-weight: 800;
+}
+
+/* ── Profundidad ──────────────────────────────────────────────────────────
+   El fondo de agua profunda que usan el hero y el modo alerta. */
+.agua-profunda {
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgb(43 140 196 / 0.5) 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 10%, rgb(22 98 143 / 0.55) 0%, transparent 60%),
+    linear-gradient(168deg, var(--profundo) 0%, var(--abismo) 100%);
+}
+
+/* Grano finísimo: le saca el plástico a los degradados */
+.grano::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* ── Botones: grandes y táctiles (se usan con el pulgar, apurado y con lluvia) ── */
 .btn,
 .btn-panico,
 .btn-primario,
 .btn-secundario {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-extrabold transition-transform active:scale-95 select-none;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-extrabold select-none;
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 140ms ease,
+    filter 140ms ease;
+}
+.btn:active,
+.btn-panico:active,
+.btn-primario:active,
+.btn-secundario:active {
+  transform: scale(0.965);
 }
 .btn-panico {
-  @apply bg-rojo text-white shadow-lg shadow-rojo/30;
+  background: linear-gradient(165deg, #e8493f 0%, var(--rojo) 60%, #b82820 100%);
+  color: var(--blanco);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 6px 20px rgb(217 52 43 / 0.4);
+  letter-spacing: 0.01em;
 }
 .btn-primario {
-  @apply bg-naranja text-white shadow-lg shadow-naranja/30;
+  background: linear-gradient(165deg, #ff8354 0%, var(--naranja) 55%, var(--naranja-oscuro) 100%);
+  color: var(--blanco);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 6px 20px rgb(255 107 53 / 0.36);
 }
 .btn-secundario {
   @apply bg-white text-profundo border-2 border-agua-claro;
+  box-shadow: var(--sombra-suave);
 }
 
+/* ── Superficies ── */
 .tarjeta {
-  @apply rounded-2xl bg-white p-5 shadow-sm border border-agua-claro;
+  @apply rounded-2xl bg-white p-5;
+  border: 1px solid rgb(14 58 92 / 0.07);
+  box-shadow: var(--sombra-suave);
+}
+.tarjeta-tocable {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 160ms ease;
+}
+.tarjeta-tocable:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--sombra-suave);
+}
+@media (hover: hover) {
+  .tarjeta-tocable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-media);
+  }
+}
+
+/* Píldora de vidrio, para etiquetas sobre el agua profunda */
+.pastilla-vidrio {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(10px);
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────────────
+   Entradas escalonadas: la pantalla se arma sola y guía la lectura. */
+@keyframes boyaEntra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.entra {
+  animation: boyaEntra 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--demora, 0ms);
+}
+
+/* La ola del hero: dos capas a distinta velocidad dan sensación de agua */
+@keyframes boyaOla {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ola {
+  animation: boyaOla 18s linear infinite;
+}
+.ola-lenta {
+  animation: boyaOla 27s linear infinite;
+}
+
+/* Barra de progreso indeterminada (la espera de la IA) */
+@keyframes boyaViaja {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+.barra-viaja {
+  animation: boyaViaja 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* La boya flota */
+@keyframes boyaFlota {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+.flota {
+  animation: boyaFlota 4.5s ease-in-out infinite;
+}
+
+/* Accesibilidad: con animaciones reducidas todo aparece igual, sin desplazarse.
+   Nunca dejamos contenido invisible ni estático de más. */
+@media (prefers-reduced-motion: reduce) {
+  .entra {
+    animation: boyaEntra 320ms ease both;
+    animation-delay: 0ms;
+  }
+  @keyframes boyaEntra {
+    from {
+      opacity: 0;
+      transform: none;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .ola,
+  .ola-lenta,
+  .flota {
+    animation: none;
+  }
+  /* La barra sigue moviéndose: es el único indicio de que el plan se está armando */
+  .barra-viaja {
+    animation-duration: 2.6s;
+  }
+}
+
+/* Foco visible solo para teclado */
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 2px;
 }
 
 /* Impresión del plan: solo el contenido, en tinta */
@@ -66,5 +244,8 @@ body {
     box-shadow: none;
     border: 1px solid #ddd;
     break-inside: avoid;
+  }
+  .entra {
+    animation: none;
   }
 }

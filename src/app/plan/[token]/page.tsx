@@ -70,7 +70,7 @@ export default function MiPlan() {
     return (
       <main className="flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center">
         <Marca size={44} />
-        <h1 className="text-2xl font-black">No encontramos ese plan</h1>
+        <h1 className="display text-[26px] leading-tight">No encontramos ese plan</h1>
         <Link href="/plan/nuevo" className="btn-primario">
           Armar un plan nuevo
         </Link>
@@ -97,32 +97,42 @@ export default function MiPlan() {
         <Link href="/">
           <Marca size={34} />
         </Link>
-        <Link href="/" className="text-agua font-bold">
-          Ver el mapa →
+        <Link href="/mapa" className="text-agua font-bold">
+          {"Ver el mapa →"}
         </Link>
       </header>
 
       {alerta && plan.modo_alerta && (
-        <section className="mt-3 rounded-2xl bg-profundo text-white p-5 border-4 border-naranja">
-          <p className="font-black text-naranja uppercase tracking-wide text-sm">
-            ⚠ Alerta del Servicio Meteorológico{alerta.es_demo ? " (demostración con alerta real archivada)" : ""}
-          </p>
-          <h2 className="text-2xl font-black mt-1">{alerta.titulo}</h2>
-          <p className="mt-2 font-bold text-agua-claro">
-            Lo que TU familia tiene que hacer en las próximas horas:
-          </p>
-          <ul className="mt-3 space-y-2">
-            {plan.modo_alerta.instrucciones.map((inst, i) => (
-              <li key={i} className="flex gap-3 text-lg leading-snug">
-                <span className="text-naranja font-black">{i + 1}.</span>
-                <span>{inst}</span>
-              </li>
-            ))}
-          </ul>
+        <section className="agua-profunda grano relative overflow-hidden mt-3 rounded-3xl text-white p-5 shadow-[var(--sombra-alta)] ring-2 ring-naranja/70">
+          <div className="relative z-10">
+            <p className="flex items-center gap-2 font-black text-naranja uppercase tracking-wide text-sm">
+              <IconoAlerta />
+              Alerta del Servicio Meteorológico
+            </p>
+            {alerta.es_demo && (
+              <p className="text-[11px] font-bold text-agua-claro/80 mt-1">
+                Demostración con una alerta real archivada
+              </p>
+            )}
+            <h2 className="display text-[26px] leading-tight mt-1.5">{alerta.titulo}</h2>
+            <p className="mt-2.5 font-bold text-agua-claro">
+              Lo que tu familia tiene que hacer en las próximas horas:
+            </p>
+            <ul className="mt-3 space-y-2.5">
+              {plan.modo_alerta.instrucciones.map((inst, i) => (
+                <li key={i} className="flex gap-3 text-lg leading-snug">
+                  <span className="display shrink-0 grid h-7 w-7 place-items-center rounded-full bg-naranja text-white text-[15px]">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{inst}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
-      <h1 className="text-3xl font-black mt-6 leading-tight">{plan.titulo}</h1>
+      <h1 className="display text-[34px] mt-6 leading-[1.08]">{plan.titulo}</h1>
       <p className="text-gris text-lg mt-2">{plan.resumen}</p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -151,7 +161,7 @@ export default function MiPlan() {
 
       {FASES.map(({ clave, titulo, sub }) => (
         <section key={clave} className="tarjeta mt-5">
-          <h2 className="text-xl font-black">{titulo}</h2>
+          <h2 className="display text-[21px] leading-tight">{titulo}</h2>
           <p className="text-gris font-semibold">{sub}</p>
           <ul className="mt-3 space-y-1">
             {plan.fases[clave].map((item, i) => (
@@ -167,7 +177,7 @@ export default function MiPlan() {
       ))}
 
       <section className="tarjeta mt-5">
-        <h2 className="text-xl font-black">La mochila de emergencia</h2>
+        <h2 className="display text-[21px] leading-tight">La mochila de emergencia</h2>
         <p className="text-gris font-semibold">Armada para tu familia. Dejala a mano.</p>
         <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4">
           {plan.mochila.map((item, i) => (
@@ -183,7 +193,7 @@ export default function MiPlan() {
 
       {plan.roles.length > 0 && (
         <section className="tarjeta mt-5">
-          <h2 className="text-xl font-black">Quién hace qué</h2>
+          <h2 className="display text-[21px] leading-tight">Quién hace qué</h2>
           <ul className="mt-3 space-y-2">
             {plan.roles.map((rol, i) => (
               <li key={i} className="text-lg">
@@ -195,12 +205,12 @@ export default function MiPlan() {
       )}
 
       <section className="tarjeta mt-5">
-        <h2 className="text-xl font-black">Punto de encuentro</h2>
+        <h2 className="display text-[21px] leading-tight">Punto de encuentro</h2>
         <p className="text-lg mt-1">{plan.punto_encuentro}</p>
       </section>
 
       <section className="tarjeta mt-5">
-        <h2 className="text-xl font-black">Teléfonos que salvan</h2>
+        <h2 className="display text-[21px] leading-tight">Teléfonos que salvan</h2>
         <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {MUNICIPIO.telefonos.map((t) => (
             <li key={t.numero} className="flex justify-between gap-2 text-lg">
@@ -214,16 +224,37 @@ export default function MiPlan() {
       </section>
 
       <section className="mt-8 rounded-2xl bg-verde/10 border-2 border-verde p-5 no-imprimir">
-        <h2 className="text-xl font-black text-verde">¿Podés dar una mano?</h2>
+        <h2 className="display text-[21px] leading-tight text-verde">¿Podés dar una mano?</h2>
         <p className="text-lg mt-1">
           Si tenés planta alta, vehículo o herramientas, sumate al mapa del
           barrio. Cuando alguien pida ayuda, va a saber que estás cerca.
         </p>
-        <Link href="/?ofrecer=1" className="btn mt-4 bg-verde text-white w-full">
+        <Link
+          href="/mapa?ofrecer=1"
+          className="btn mt-4 bg-verde text-white w-full shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
+        >
           Sumarme al mapa de ayuda
         </Link>
       </section>
     </main>
+  );
+}
+
+function IconoAlerta() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3.5 22 20.5H2L12 3.5ZM12 10v4M12 17.5v.4" />
+    </svg>
   );
 }
 

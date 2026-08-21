@@ -20,7 +20,7 @@ export default function Telefonos() {
         </Link>
       </header>
 
-      <h1 className="text-3xl font-black mt-4">Teléfonos útiles</h1>
+      <h1 className="display text-[34px] mt-4 leading-[1.08]">Teléfonos útiles</h1>
       <p className="text-gris text-lg mt-2">
         Tocá el número para llamar. Guardalos en tu agenda antes de necesitarlos.
       </p>
@@ -52,7 +52,7 @@ export default function Telefonos() {
       </ul>
 
       <section className="tarjeta mt-6">
-        <h2 className="text-xl font-black">Antes de que llegue el agua</h2>
+        <h2 className="display text-[21px] leading-tight">Antes de que llegue el agua</h2>
         <ul className="mt-2 space-y-1.5 text-lg text-profundo">
           <li>· Anotá estos números en un papel y pegalo en la heladera.</li>
           <li>· Cargá el celular apenas se anuncia una alerta.</li>

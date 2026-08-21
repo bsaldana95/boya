@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Nunito, Outfit } from "next/font/google";
 import { RegistroSW } from "@/components/RegistroSW";
 import "./globals.css";
 
+// Nunito para leer (alta legibilidad), Outfit para los títulos (impacto)
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
   weight: ["400", "600", "700", "800", "900"],
+});
+
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${nunito.variable} h-full antialiased`}>
+    <html lang="es" className={`${nunito.variable} ${outfit.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <RegistroSW />
         {children}

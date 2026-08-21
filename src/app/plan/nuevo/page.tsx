@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Marca } from "@/components/Logo";
+import { Logo, Marca } from "@/components/Logo";
 import { MUNICIPIO } from "@/lib/config";
 
 const EJEMPLO =
@@ -99,15 +99,26 @@ export default function NuevoPlan() {
 
   if (generando) {
     return (
-      <main className="flex-1 flex flex-col items-center justify-center gap-6 p-8 text-center">
-        <div className="animate-bounce">
-          <Marca size={56} />
+      <main className="agua-profunda grano fixed inset-0 flex flex-col items-center justify-center gap-6 p-8 text-center text-white">
+        <div className="relative z-10 flex flex-col items-center gap-5">
+          <span className="flota inline-block">
+            <Logo size={72} />
+          </span>
+          <h1 className="display text-[28px] leading-tight">
+            Armando el plan de tu familia…
+          </h1>
+          <p className="text-agua-claro max-w-sm text-lg leading-snug">
+            Estamos leyendo lo que nos contaste y preparando un plan hecho a
+            medida. Tarda menos de un minuto.
+          </p>
+          {/* Barra indeterminada: da señal de progreso durante la espera larga */}
+          <span
+            aria-hidden="true"
+            className="mt-1 block h-1.5 w-52 overflow-hidden rounded-full bg-white/15"
+          >
+            <span className="barra-viaja block h-full w-1/3 rounded-full bg-naranja" />
+          </span>
         </div>
-        <h1 className="text-2xl font-black">Armando el plan de tu familia…</h1>
-        <p className="text-gris max-w-sm text-lg">
-          Estamos leyendo lo que nos contaste y preparando un plan hecho a
-          medida. Tarda menos de un minuto.
-        </p>
       </main>
     );
   }
@@ -119,11 +130,11 @@ export default function NuevoPlan() {
           <Marca size={34} />
         </Link>
         <Link href="/" className="text-agua font-bold">
-          ← Volver al mapa
+          ← Inicio
         </Link>
       </header>
 
-      <h1 className="text-3xl font-black mt-4 leading-tight">
+      <h1 className="display text-[34px] mt-4 leading-[1.08]">
         El plan de tu familia, en 3 minutos
       </h1>
       <p className="text-gris text-lg mt-2">

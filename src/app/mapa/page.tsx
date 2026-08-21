@@ -278,15 +278,17 @@ export default function Mapa() {
                 </span>
               </div>
             )}
-            {/* Leyenda */}
-            <div className="absolute bottom-28 left-3 z-[1000] bg-white/95 rounded-xl px-3 py-2 text-xs font-bold text-gris shadow">
-              <p>
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-rojo mr-1.5" />
-                Piden ayuda
+            {/* Leyenda: cuenta viva de lo que está pasando en el barrio */}
+            <div className="absolute bottom-4 left-3 z-[1000] rounded-2xl bg-white/90 backdrop-blur px-3.5 py-2.5 shadow-[var(--sombra-media)] border border-profundo/5">
+              <p className="flex items-center gap-2 text-[13px] font-bold text-profundo">
+                <span className="h-2.5 w-2.5 rounded-full bg-rojo" />
+                <span className="display text-[15px]">{pedidos.length}</span>
+                {pedidos.length === 1 ? "pide ayuda" : "piden ayuda"}
               </p>
-              <p className="mt-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-verde mr-1.5" />
-                Pueden ayudar
+              <p className="flex items-center gap-2 text-[13px] font-bold text-profundo mt-1">
+                <span className="h-2.5 w-2.5 rounded-full bg-verde" />
+                <span className="display text-[15px]">{ofertas.length}</span>
+                {ofertas.length === 1 ? "puede ayudar" : "pueden ayudar"}
               </p>
             </div>
           </>
@@ -321,7 +323,7 @@ export default function Mapa() {
       </div>
 
       {/* Botonera inferior */}
-      <div className="z-[1000] bg-white border-t border-agua-claro p-3 pb-4 flex gap-3">
+      <div className="z-[1000] bg-white/95 backdrop-blur border-t border-agua-claro p-3 pb-4 flex gap-3">
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "panico_categoria" })}
@@ -332,7 +334,7 @@ export default function Mapa() {
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "ofrecer" })}
-          className="btn flex-1 bg-verde text-white"
+          className="btn flex-1 bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
         >
           Puedo ayudar
         </button>
@@ -341,7 +343,7 @@ export default function Mapa() {
       {/* ── Modales ── */}
       {flujo.tipo === "panico_categoria" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
-          <h2 className="text-2xl font-black text-center">¿Qué está pasando?</h2>
+          <h2 className="display text-[26px] text-center leading-tight">¿Qué está pasando?</h2>
           <div className="mt-4 grid grid-cols-1 gap-3">
             {CATEGORIAS_PEDIDO.map((c) => (
               <button
@@ -360,7 +362,7 @@ export default function Mapa() {
 
       {flujo.tipo === "panico_confirmar" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
-          <h2 className="text-2xl font-black text-center">Ya te ubicamos</h2>
+          <h2 className="display text-[26px] text-center leading-tight">Ya te ubicamos</h2>
           <p className="text-gris text-center mt-1 text-lg">
             Tu punto rojo va a aparecer en el mapa del barrio para que los
             vecinos sepan que necesitás ayuda.
@@ -389,7 +391,7 @@ export default function Mapa() {
             <div className="mx-auto h-16 w-16 rounded-full bg-verde flex items-center justify-center text-white text-3xl font-black">
               ✓
             </div>
-            <h2 className="text-2xl font-black mt-3">El barrio ya puede verte</h2>
+            <h2 className="display text-[26px] mt-3 leading-tight">El barrio ya puede verte</h2>
             <p className="text-gris text-lg mt-2">
               Tu punto rojo está en el mapa. Cuando un vecino toque «Voy a
               ayudar», lo vas a ver en tu punto. Cuando te ayuden, marcá «Ya me
@@ -421,7 +423,7 @@ export default function Mapa() {
 
       {flujo.tipo === "ofrecer" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
-          <h2 className="text-2xl font-black text-center">Sumate a la red del barrio</h2>
+          <h2 className="display text-[26px] text-center leading-tight">Sumate a la red del barrio</h2>
           <p className="text-gris text-center mt-1 text-lg">
             Tu punto verde le dice al barrio con qué podés dar una mano.
           </p>
@@ -475,7 +477,7 @@ export default function Mapa() {
             <div className="mx-auto h-16 w-16 rounded-full bg-verde flex items-center justify-center text-white text-3xl font-black">
               ✓
             </div>
-            <h2 className="text-2xl font-black mt-3">¡Gracias por dar una mano!</h2>
+            <h2 className="display text-[26px] mt-3 leading-tight">¡Gracias por dar una mano!</h2>
             <p className="text-gris text-lg mt-2">
               Tu punto verde ya está en el mapa. Un barrio que se conoce antes
               de la tormenta sale más rápido del agua.
@@ -603,8 +605,10 @@ function BotonMapa({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col items-center rounded-xl px-2.5 py-2 shadow font-extrabold text-[11px] min-w-[52px] ${
-        activo ? "bg-profundo text-white" : "bg-white/95 text-profundo"
+      className={`flex flex-col items-center gap-0.5 rounded-2xl px-2.5 py-2.5 font-extrabold text-[11px] min-w-[54px] backdrop-blur border transition-transform active:scale-95 ${
+        activo
+          ? "bg-profundo text-white border-white/15 shadow-[var(--sombra-media)]"
+          : "bg-white/90 text-profundo border-profundo/5 shadow-[var(--sombra-suave)]"
       }`}
     >
       {children}
@@ -628,16 +632,21 @@ function Modal({
         onClick={onCerrar}
         className="absolute inset-0 bg-profundo/50"
       />
-      <div className="relative w-full sm:max-w-md bg-crema rounded-t-3xl sm:rounded-3xl p-5 pb-8 shadow-2xl max-h-[92dvh] overflow-y-auto">
+      <div className="entra relative w-full sm:max-w-md bg-crema rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-[var(--sombra-alta)] max-h-[92dvh] overflow-y-auto">
+        {/* Manija: le dice al pulgar que esto se cierra tirando para abajo */}
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-3 block h-1.5 w-11 rounded-full bg-profundo/15 sm:hidden"
+        />
         <button
           type="button"
           onClick={onCerrar}
-          className="absolute right-4 top-3 text-gris font-black text-xl px-2"
+          className="absolute right-3.5 top-3.5 grid h-9 w-9 place-items-center rounded-full bg-profundo/5 text-gris font-black"
           aria-label="Cerrar"
         >
           ✕
         </button>
-        <div className="mt-2">{children}</div>
+        <div className="mt-1">{children}</div>
       </div>
     </div>
   );

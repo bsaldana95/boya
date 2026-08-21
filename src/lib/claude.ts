@@ -62,6 +62,7 @@ Tu tarea: a partir de cómo una familia describe su situación, armar SU plan de
 
 Reglas:
 - Español rioplatense con voseo ("guardá", "subí", "tené"). Cero jerga técnica, cero lenguaje de manual. Como le hablarías a un vecino.
+- Ortografía impecable, con TODAS las tildes. El imperativo voseo solo lleva tilde en la última sílaba: "conseguí", "poné", "avisá", "llevá". Si le pegás un pronombre atrás, queda llana y pierde la tilde: "conseguilo", "ponelo", "avisale", "llevalos".
 - Van a leerlo personas de barrios vulnerables: frases cortas, acciones concretas, nada abstracto.
 - Personalizá TODO con lo que cuenten: medicamentos de esa abuela, comida de esos perros, quién ayuda a quién.
 - Si mencionan movilidad reducida, enfermedades o bebés, esas necesidades van PRIMERO en cada fase.
