@@ -14,6 +14,20 @@ Boya es una red vecinal de prevención de inundaciones (piloto: Campana, PBA, an
 Tres piezas: **plan familiar de emergencia generado por IA**, **botón de pánico → punto rojo en el
 mapa del barrio** y **alertas reales del SMN** traducidas a instrucciones personalizadas.
 
+## El norte del producto
+
+Boya es una herramienta de **prevención**: el objetivo es que el barrio llegue lo mejor
+preparado posible a la temporada de lluvias. Todo el wording y cada pantalla empujan a
+prepararse **antes**, no a reaccionar después. Por eso el inicio (`/`) NO es el mapa: es un
+centro de preparación con accesos directos (plan, mapa, comunidad, teléfonos) y la acción de
+emergencia siempre a un toque en la barra inferior. El mapa vive en `/mapa`
+(`?panico=1` y `?ofrecer=1` abren la acción ya elegida).
+
+Boya **complementa** el trabajo del municipio y de Defensa Civil, no lo reemplaza ni lo
+audita: es una herramienta comunitaria y solidaria. No escribir copy que se compare con el
+municipio ni que ofrezca la data como "regalo" a nadie. `/comunidad` es **el censo de la app**:
+cuánto barrio ya está preparado.
+
 ## Arquitectura
 
 - **Next.js (App Router) + TypeScript + Tailwind v4**, mobile-first. Mapa: Leaflet + OpenStreetMap.
@@ -32,7 +46,12 @@ mapa del barrio** y **alertas reales del SMN** traducidas a instrucciones person
   `CRON_SECRET` — el cron de Vercel Hobby es solo diario), pedido de pánico cerca (~1,5 km) a
   quienes ofrecen ayuda, y «vecino en camino» al que pidió.
 - **Radar de lluvia**: capa RainViewer (gratis, agrega radares del SINARAME) en `MapaBarrio`,
-  toggle en la home. Resolución nativa zoom 7: se ve la mancha, no la cuadra — es esperado.
+  toggle en el mapa. Resolución nativa zoom 7: se ve la mancha, no la cuadra — es esperado.
+- **Datos de ejemplo**: `node scripts/sembrar-ejemplos.mjs` carga familias, pedidos y ofertas
+  de muestra para demostrar la app (los pedidos vencen a las 12 h: re-correr antes de grabar).
+  Se marcan con token que empieza en `ejemplo-`; `--limpiar` los borra sin tocar nada real.
+  **Antes de un piloto con vecinos de verdad hay que limpiarlos.** Si hay `DATABASE_URL` en
+  `.env.local`, el script escribe en producción.
 
 ## Reglas del proyecto
 

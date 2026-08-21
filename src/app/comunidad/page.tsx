@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Marca } from "@/components/Logo";
-import { CATEGORIAS_PEDIDO } from "@/lib/config";
+import { CATEGORIAS_PEDIDO, MUNICIPIO } from "@/lib/config";
+import { haceCuanto } from "@/lib/texto";
 
 interface Datos {
   familias_con_plan: number;
@@ -36,15 +37,16 @@ export default function Comunidad() {
           <Marca size={34} />
         </Link>
         <Link href="/" className="text-agua font-bold">
-          ← Volver al mapa
+          ← Inicio
         </Link>
       </header>
 
-      <h1 className="text-3xl font-black mt-4">El barrio, preparado</h1>
+      <h1 className="text-3xl font-black mt-4">Cómo viene el barrio</h1>
       <p className="text-gris text-lg mt-2">
-        Lo que el municipio releva casa por casa con papel, acá se arma solo:
-        cuántas familias tienen plan y quién necesita ayuda ahora. Esta vista
-        es un regalo para Defensa Civil.
+        El censo de {MUNICIPIO.nombre} en Boya: cuántas familias ya tienen su plan,
+        cuántos vecinos se ofrecieron a dar una mano y qué está pasando ahora mismo.
+        Cuanto más lleno esté este tablero antes de las lluvias, mejor va a salir el
+        barrio del agua.
       </p>
 
       {!datos ? (
@@ -74,7 +76,7 @@ export default function Comunidad() {
 
           <section className="tarjeta mt-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xl font-black">Pedidos activos, por prioridad</h2>
+              <h2 className="text-xl font-black">Pedidos de ayuda, por prioridad</h2>
               <a
                 href="/api/comunidad?csv=1"
                 className="rounded-xl bg-agua text-white font-bold px-3 py-2 text-sm shrink-0"
@@ -83,7 +85,8 @@ export default function Comunidad() {
               </a>
             </div>
             <p className="text-gris mt-1">
-              Personas mayores o enfermas primero, después por antigüedad.
+              Personas mayores o enfermas primero, después por antigüedad. La lista se
+              puede bajar en CSV para coordinar con quien esté organizando la ayuda.
             </p>
             {datos.pedidos_activos.length === 0 ? (
               <p className="mt-4 text-lg font-bold text-verde">
@@ -98,7 +101,7 @@ export default function Comunidad() {
                     </p>
                     {p.detalle && <p className="text-gris">{p.detalle}</p>}
                     <p className="text-sm text-gris mt-1">
-                      {new Date(p.created_at).toLocaleString("es-AR")}
+                      {haceCuanto(p.created_at)}
                       {p.en_camino > 0 && (
                         <span className="text-verde font-bold">
                           {" "}· {p.en_camino} en camino
@@ -109,6 +112,22 @@ export default function Comunidad() {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="mt-6 rounded-2xl bg-agua-claro border-2 border-agua p-5">
+            <h2 className="text-xl font-black text-profundo">Sumá tu casa al censo</h2>
+            <p className="text-lg mt-1">
+              Cada familia con plan es una familia menos improvisando cuando sube el agua.
+              Armar el tuyo lleva 3 minutos.
+            </p>
+            <div className="mt-4 flex flex-col sm:flex-row gap-3">
+              <Link href="/plan/nuevo" className="btn-primario flex-1">
+                Armá tu plan
+              </Link>
+              <Link href="/mapa?ofrecer=1" className="btn flex-1 bg-verde text-white">
+                Puedo ayudar
+              </Link>
+            </div>
           </section>
         </>
       )}

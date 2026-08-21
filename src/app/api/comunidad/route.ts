@@ -3,8 +3,8 @@ import { HORAS_EXPIRACION_PEDIDO, PESO_CATEGORIA } from "@/lib/config";
 import { query } from "@/lib/db";
 import type { CategoriaPedido } from "@/lib/config";
 
-// Vista agregada estilo Defensa Civil: cuántas familias tienen plan,
-// pedidos activos priorizados por vulnerabilidad, y export CSV.
+// El censo de la app: cuántas familias tienen plan, cuántos vecinos ofrecen
+// ayuda, y los pedidos activos priorizados por vulnerabilidad (+ export CSV).
 export async function GET(request: Request) {
   const url = new URL(request.url);
 

@@ -1,5 +1,5 @@
 // Service worker de Boya: notificaciones push + tu plan disponible sin señal.
-const CACHE = "boya-v1";
+const CACHE = "boya-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -23,12 +23,15 @@ self.addEventListener("activate", (event) => {
 
 const CACHEABLE = [
   /^\/$/,
+  /^\/mapa$/,
   /^\/plan\//,
   /^\/comunidad$/,
+  /^\/telefonos$/,
   /^\/api\/plan\//,
   /^\/api\/alertas$/,
   /^\/api\/pedidos$/,
   /^\/api\/ofertas$/,
+  /^\/api\/comunidad$/,
 ];
 
 self.addEventListener("fetch", (event) => {
