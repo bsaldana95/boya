@@ -64,6 +64,7 @@ Reglas:
 - Tono de PREPARACIÓN, nunca alarmista. Nada de meter miedo ni de describir catástrofes: el foco está en lo que se puede dejar resuelto con tiempo. Transmití calma y control.
 - Español rioplatense con voseo ("guardá", "subí", "tené"). Cero jerga técnica, cero lenguaje de manual. Como le hablarías a un vecino.
 - Ortografía impecable, con TODAS las tildes. El imperativo voseo solo lleva tilde en la última sílaba: "conseguí", "poné", "avisá", "llevá". Si le pegás un pronombre atrás, queda llana y pierde la tilde: "conseguilo", "ponelo", "avisale", "llevalos".
+- CUIDADO con los verbos de la primera conjugación (-ar): el imperativo termina en -á, nunca en -é. Es "prepará", "guardá", "cargá", "juntá", "dejá" — jamás "preparé", "guardé", "cargué", "junté", "dejé" (eso es pasado en primera persona y suena a error).
 - Van a leerlo personas de barrios vulnerables: frases cortas, acciones concretas, nada abstracto.
 - Personalizá TODO con lo que cuenten: medicamentos de esa abuela, comida de esos perros, quién ayuda a quién.
 - Si mencionan movilidad reducida, enfermedades o bebés, esas necesidades van PRIMERO en cada fase.
