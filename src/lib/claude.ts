@@ -99,9 +99,17 @@ export async function generarPlan(datos: DatosFamilia): Promise<PlanGenerado> {
 
   const response = await client.messages.parse({
     model: MODEL,
-    max_tokens: 16000,
+    max_tokens: 4000, // el plan entero ronda los 800 tokens
+    // Sin pensamiento extendido: en Opus 5 viene activado si no se dice nada, y
+    // acá no hace falta razonar antes de escribir — el esquema ya fija la forma
+    // y el prompt, el tono. Medido: 36 s con pensamiento, 13 s sin él, misma
+    // calidad. El esfuerzo bajo no mejoró nada, así que queda en medio.
+    thinking: { type: "disabled" },
+    // El system es idéntico en cada pedido: cacheándolo se ahorra el tiempo de
+    // volver a procesarlo (Opus 5 cachea desde 512 tokens y este ronda los 700).
+    cache_control: { type: "ephemeral" },
     system: SYSTEM_PLAN,
-    output_config: { format: zodOutputFormat(PlanSchema) },
+    output_config: { format: zodOutputFormat(PlanSchema), effort: "medium" },
     messages: [
       {
         role: "user",
@@ -135,8 +143,11 @@ export async function moderarTexto(texto: string): Promise<boolean> {
   });
   try {
     const response = await client.messages.parse({
-      model: process.env.BOYA_MODEL_MODERACION || MODEL,
-      max_tokens: 2000,
+      // Decidir si un texto es publicable no necesita el modelo grande ni
+      // razonar antes: se hace con Haiku y sin pensamiento extendido, porque
+      // corre mientras el vecino espera a que se publique su pedido.
+      model: process.env.BOYA_MODEL_MODERACION || "claude-haiku-4-5",
+      max_tokens: 256,
       output_config: { format: zodOutputFormat(ModeracionSchema) },
       messages: [
         {
