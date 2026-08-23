@@ -31,7 +31,7 @@ function configurar(): boolean {
   if (!pushDisponible()) return false;
   if (!configurado) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || "https://boya-kappa.vercel.app",
+      process.env.VAPID_SUBJECT || "https://boya-campana.vercel.app",
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string,
       process.env.VAPID_PRIVATE_KEY as string,
     );

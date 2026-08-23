@@ -15,4 +15,4 @@ jobs:
         run: |
           curl -fsS --max-time 90 \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            https://boya-kappa.vercel.app/api/cron/alertas
+            https://boya-campana.vercel.app/api/cron/alertas
