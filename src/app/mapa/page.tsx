@@ -20,7 +20,7 @@ const MapaBarrio = dynamic(() => import("@/components/MapaBarrio"), {
   ssr: false,
   loading: () => (
     <div className="h-full w-full flex items-center justify-center bg-agua-claro">
-      <p className="text-agua font-bold text-lg">Cargando el mapa del barrio…</p>
+      <p className="text-agua font-bold text-lg">Cargando el mapa de la ciudad…</p>
     </div>
   ),
 });
@@ -472,7 +472,7 @@ export default function Mapa() {
 
       {flujo.tipo === "ofrecer" && (
         <Modal onCerrar={() => setFlujo({ tipo: "nada" })}>
-          <h2 className="display text-[26px] text-center leading-tight">Sumate a la red del barrio</h2>
+          <h2 className="display text-[26px] text-center leading-tight">Sumate a la red de vecinos</h2>
           <p className="text-gris text-center mt-1 text-lg">
             Tu punto verde le dice al barrio con qué podés dar una mano.
           </p>

@@ -17,10 +17,20 @@ export function EstadoCielo({
   tengoPlan: string | null;
 }) {
   if (!alerta) {
+    // Mientras no volvió la consulta al SMN no sabemos si hay alerta: decir
+    // "sin alertas" ahí sería afirmar algo que todavía no chequeamos.
+    const chequeando = !chequeado;
     return (
       <div className="bg-white/95 border-b border-agua-claro px-4 py-2 flex items-center gap-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-verde shrink-0" aria-hidden="true" />
-        <p className="text-sm font-bold text-profundo">Sin alertas del SMN en tu zona</p>
+        <span
+          className={`h-2.5 w-2.5 rounded-full shrink-0 ${chequeando ? "bg-gris animate-pulse" : "bg-verde"}`}
+          aria-hidden="true"
+        />
+        <p className="text-sm font-bold text-profundo">
+          {chequeando
+            ? "Chequeando el Servicio Meteorológico…"
+            : "Sin alertas del SMN en tu zona"}
+        </p>
         {chequeado && (
           <p className="ml-auto text-xs text-gris font-semibold">
             Chequeado {horaCorta(chequeado)}
