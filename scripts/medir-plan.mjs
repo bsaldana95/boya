@@ -48,8 +48,10 @@ Datos adicionales: vivienda de una sola planta; NO tienen vehículo; tienen masc
 Armá su plan de emergencia personalizado.`;
 
 const CONFIGS = [
-  { nombre: "opus-5 sin pensar, bajo", model: "claude-opus-5", thinking: { type: "disabled" }, effort: "low" },
-  { nombre: "opus-5 sin pensar, medio", model: "claude-opus-5", thinking: { type: "disabled" }, effort: "medium" },
+  // Haiku 4.5 no acepta el parámetro de esfuerzo (es anterior a esa API)
+  { nombre: "haiku-4.5", model: "claude-haiku-4-5" },
+  { nombre: "haiku-4.5 (2ª vuelta)", model: "claude-haiku-4-5" },
+  { nombre: "sonnet-5 sin pensar, bajo", model: "claude-sonnet-5", thinking: { type: "disabled" }, effort: "low" },
 ];
 
 for (const c of CONFIGS) {

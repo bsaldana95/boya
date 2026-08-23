@@ -34,7 +34,18 @@ export default function MiPlan() {
   useEffect(() => {
     fetch(`/api/plan/${token}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setData)
+      .then((d: Respuesta) => {
+        setData(d);
+        // Recién armado: se ve el plan, no el aviso. Interrumpir con una alerta
+        // a pantalla completa justo cuando terminás de armarlo tapa lo único
+        // que la persona está esperando ver.
+        try {
+          if (sessionStorage.getItem("boya_plan_recien") === token) {
+            sessionStorage.removeItem("boya_plan_recien");
+            setAlertaVista(true);
+          }
+        } catch {}
+      })
       .catch(() => setError(true));
     try {
       setHechos(JSON.parse(localStorage.getItem(`boya_hechos_${token}`) ?? "{}"));

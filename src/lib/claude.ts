@@ -8,7 +8,12 @@ import type { DatosFamilia, PlanGenerado } from "./types";
 const client = new Anthropic();
 
 // Se puede bajar a claude-sonnet-5 / claude-haiku-4-5 vía env para ahorrar costo
+// o para acelerar la espera (Haiku tarda ~10 s contra ~15 s de Opus).
 const MODEL = process.env.BOYA_MODEL || "claude-opus-5";
+
+// Haiku 4.5 es anterior a estos dos parámetros y la API rechaza el pedido si
+// se los mandamos, así que se agregan solo cuando el modelo los entiende.
+const MODELO_MODERNO = /^claude-(opus|sonnet|fable)-(4-6|4-7|4-8|5)/.test(MODEL);
 
 // ── Schema del plan (structured outputs: la respuesta SIEMPRE valida) ──────
 
@@ -104,12 +109,15 @@ export async function generarPlan(datos: DatosFamilia): Promise<PlanGenerado> {
     // acá no hace falta razonar antes de escribir — el esquema ya fija la forma
     // y el prompt, el tono. Medido: 36 s con pensamiento, 13 s sin él, misma
     // calidad. El esfuerzo bajo no mejoró nada, así que queda en medio.
-    thinking: { type: "disabled" },
+    ...(MODELO_MODERNO ? { thinking: { type: "disabled" as const } } : {}),
     // El system es idéntico en cada pedido: cacheándolo se ahorra el tiempo de
     // volver a procesarlo (Opus 5 cachea desde 512 tokens y este ronda los 700).
     cache_control: { type: "ephemeral" },
     system: SYSTEM_PLAN,
-    output_config: { format: zodOutputFormat(PlanSchema), effort: "medium" },
+    output_config: {
+      format: zodOutputFormat(PlanSchema),
+      ...(MODELO_MODERNO ? { effort: "medium" as const } : {}),
+    },
     messages: [
       {
         role: "user",

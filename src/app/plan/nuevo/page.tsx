@@ -90,6 +90,10 @@ export default function NuevoPlan() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error");
       localStorage.setItem("boya_plan_token", data.token);
+      // Avisamos que el plan se acaba de crear: al llegar, lo primero que tiene
+      // que ver es SU plan. Si justo hay una alerta del SMN vigente, el aviso a
+      // pantalla completa espera a la próxima vez que entre.
+      sessionStorage.setItem("boya_plan_recien", data.token);
       router.push(`/plan/${data.token}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Algo salió mal. Probá de nuevo.");
