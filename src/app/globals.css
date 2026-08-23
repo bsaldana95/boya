@@ -74,7 +74,6 @@ body {
 
 /* ── Botones: grandes y táctiles (se usan con el pulgar, apurado y con lluvia) ── */
 .btn,
-.btn-panico,
 .btn-primario,
 .btn-secundario {
   @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-extrabold select-none;
@@ -84,18 +83,9 @@ body {
     filter 140ms ease;
 }
 .btn:active,
-.btn-panico:active,
 .btn-primario:active,
 .btn-secundario:active {
   transform: scale(0.965);
-}
-.btn-panico {
-  background: linear-gradient(165deg, #e8493f 0%, var(--rojo) 60%, #b82820 100%);
-  color: var(--blanco);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 6px 20px rgb(217 52 43 / 0.4);
-  letter-spacing: 0.01em;
 }
 .btn-primario {
   background: linear-gradient(165deg, #ff8354 0%, var(--naranja) 55%, var(--naranja-oscuro) 100%);
@@ -107,6 +97,35 @@ body {
 .btn-secundario {
   @apply bg-white text-profundo border-2 border-agua-claro;
   box-shadow: var(--sombra-suave);
+}
+
+/* Par de acciones de la barra de abajo: pedir y ofrecer una mano.
+   Se leen como una sola pieza —mismo ancho, mismo cuerpo, mismo peso— y el
+   color es lo único que las distingue. Sin resplandor: sobre la barra oscura
+   un halo de color despega el botón del fondo en vez de asentarlo. */
+.btn-pedir,
+.btn-ofrecer {
+  @apply inline-flex flex-1 items-center justify-center rounded-2xl px-4 py-4 text-[17px] font-extrabold text-white select-none;
+  letter-spacing: -0.005em;
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 140ms ease;
+}
+.btn-pedir:active,
+.btn-ofrecer:active {
+  transform: scale(0.965);
+}
+.btn-pedir {
+  background: linear-gradient(168deg, #e2483d 0%, var(--rojo) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 2px 6px rgb(6 29 47 / 0.3);
+}
+.btn-ofrecer {
+  background: linear-gradient(168deg, #23a468 0%, var(--verde) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 2px 6px rgb(6 29 47 / 0.3);
 }
 
 /* ── Superficies ── */

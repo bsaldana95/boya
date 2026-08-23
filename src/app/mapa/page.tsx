@@ -355,14 +355,14 @@ export default function Mapa() {
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "panico_categoria" })}
-          className="btn-panico flex-[1.7] text-xl"
+          className="btn-pedir"
         >
-          NECESITO AYUDA
+          Necesito ayuda
         </button>
         <button
           type="button"
           onClick={() => setFlujo({ tipo: "ofrecer" })}
-          className="btn flex-1 !px-3 text-[15px] whitespace-nowrap bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
+          className="btn-ofrecer"
         >
           Puedo ayudar
         </button>
@@ -427,9 +427,9 @@ export default function Mapa() {
             type="button"
             disabled={enviando}
             onClick={() => confirmarPedido(flujo.categoria, flujo.lat, flujo.lng)}
-            className="btn-panico w-full mt-4 text-xl disabled:opacity-60"
+            className="btn-pedir w-full mt-4 disabled:opacity-60"
           >
-            {enviando ? "Publicando…" : "PEDIR AYUDA"}
+            {enviando ? "Publicando…" : "Pedir ayuda"}
           </button>
         </Modal>
       )}

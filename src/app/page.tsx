@@ -257,21 +257,15 @@ export default function Inicio() {
           </Link>
         )}
 
-        <p className="text-center text-sm text-agua-claro/60 mt-5 leading-snug">
-          Gratis y sin registro. Lo que contás de tu familia queda solo en tu plan privado.
-        </p>
       </div>
 
       {/* Pedir o dar una mano, siempre a un toque */}
       <div className="barra-abajo fixed bottom-0 inset-x-0 z-[1000] border-t border-white/10 bg-abismo/85 backdrop-blur-xl p-3">
         <div className="mx-auto w-full max-w-2xl flex gap-3">
-          <Link href="/mapa?panico=1" className="btn-panico flex-[1.7] text-xl">
-            NECESITO AYUDA
+          <Link href="/mapa?panico=1" className="btn-pedir">
+            Necesito ayuda
           </Link>
-          <Link
-            href="/mapa?ofrecer=1"
-            className="btn flex-1 !px-3 text-[15px] whitespace-nowrap bg-verde text-white shadow-[0_6px_18px_rgb(30_142_90/0.32)]"
-          >
+          <Link href="/mapa?ofrecer=1" className="btn-ofrecer">
             Puedo ayudar
           </Link>
         </div>
