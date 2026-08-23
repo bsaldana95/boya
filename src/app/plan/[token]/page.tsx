@@ -27,6 +27,9 @@ export default function MiPlan() {
   const [error, setError] = useState(false);
   const [hechos, setHechos] = useState<Record<string, boolean>>({});
   const [copiado, setCopiado] = useState(false);
+  // La alerta entra como aviso a pantalla completa: si hay una vigente es lo
+  // primero y lo único que se ve, hasta que la cerrás y aparece el plan.
+  const [alertaVista, setAlertaVista] = useState(false);
 
   useEffect(() => {
     fetch(`/api/plan/${token}`)
@@ -101,34 +104,8 @@ export default function MiPlan() {
         }
       />
 
-      {alerta && (
-        <section className="agua-profunda grano relative overflow-hidden mt-3 rounded-3xl text-white p-5 shadow-[var(--sombra-alta)] ring-2 ring-naranja/70">
-          <div className="relative z-10">
-            <p className="flex items-center gap-2 font-black text-naranja uppercase tracking-wide text-sm">
-              <IconoAlerta />
-              Alerta del Servicio Meteorológico
-            </p>
-            {alerta.es_demo && (
-              <p className="text-[11px] font-bold text-agua-claro/80 mt-1">
-                Demostración con una alerta real archivada
-              </p>
-            )}
-            <h2 className="display text-[26px] leading-tight mt-1.5">{alerta.titulo}</h2>
-            <p className="mt-2.5 font-bold text-agua-claro">
-              Por dónde empezar, ahora:
-            </p>
-            <ul className="mt-3 space-y-2.5">
-              {INSTRUCCIONES_ALERTA.map((inst, i) => (
-                <li key={i} className="flex gap-3 text-lg leading-snug">
-                  <span className="display shrink-0 grid h-7 w-7 place-items-center rounded-full bg-naranja text-white text-[15px]">
-                    {i + 1}
-                  </span>
-                  <span className="pt-0.5">{inst}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      {alerta && !alertaVista && (
+        <AvisoAlerta alerta={alerta} onCerrar={() => setAlertaVista(true)} />
       )}
 
       <h1 className="display text-[34px] mt-6 leading-[1.08]">{plan.titulo}</h1>
@@ -240,6 +217,54 @@ export default function MiPlan() {
         </Link>
       </section>
     </main>
+  );
+}
+
+// Aviso de alerta: ocupa la pantalla entera. Cuando el SMN publica algo, eso
+// es lo único que importa hasta que lo leíste; el plan queda esperando atrás.
+function AvisoAlerta({
+  alerta,
+  onCerrar,
+}: {
+  alerta: AlertaSMN;
+  onCerrar: () => void;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Alerta del Servicio Meteorológico"
+      className="fixed inset-0 z-[2000] grid place-items-center bg-abismo/80 backdrop-blur-md p-4"
+    >
+      <div className="agua-profunda grano entra relative overflow-hidden w-full max-w-lg rounded-3xl text-white p-6 shadow-[var(--sombra-alta)] ring-2 ring-naranja/70">
+        <div className="relative z-10">
+          <p className="flex items-center gap-2 font-black text-naranja uppercase tracking-wide text-sm">
+            <IconoAlerta />
+            Alerta del Servicio Meteorológico
+          </p>
+          {alerta.es_demo && (
+            <p className="text-[11px] font-bold text-agua-claro/80 mt-1">
+              Demostración con una alerta real archivada
+            </p>
+          )}
+          <h2 className="display text-[28px] leading-tight mt-1.5">{alerta.titulo}</h2>
+          <p className="mt-3 font-bold text-agua-claro">Por dónde empezar, ahora:</p>
+          <ul className="mt-3 space-y-2.5">
+            {INSTRUCCIONES_ALERTA.map((inst, i) => (
+              <li key={i} className="flex gap-3 text-lg leading-snug">
+                <span className="display shrink-0 grid h-7 w-7 place-items-center rounded-full bg-naranja text-white text-[15px]">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{inst}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={onCerrar} className="btn-primario w-full mt-6">
+            Ver mi plan
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
