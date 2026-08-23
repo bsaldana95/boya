@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { MUNICIPIO } from "./config";
-import type { AlertaSMN, DatosFamilia, PlanGenerado } from "./types";
+import type { DatosFamilia, PlanGenerado } from "./types";
 
 const client = new Anthropic();
 
@@ -120,53 +120,6 @@ Armá su plan de emergencia personalizado.`,
     throw new Error("No se pudo generar el plan");
   }
   return response.parsed_output as PlanGenerado;
-}
-
-// ── Modo alerta: alerta CAP del SMN → instrucciones personalizadas ─────────
-
-export async function instruccionesAlerta(
-  datos: DatosFamilia,
-  plan: PlanGenerado,
-  alerta: AlertaSMN,
-): Promise<string[]> {
-  const InstruccionesSchema = z.object({
-    instrucciones: z
-      .array(z.string())
-      .describe(
-        "4 a 6 acciones concretas para las próximas horas, en voseo. Cada una es UNA " +
-          "sola oración de 20 palabras como máximo: se leen de un vistazo, apurado.",
-      ),
-  });
-
-  const response = await client.messages.parse({
-    model: MODEL,
-    max_tokens: 8000,
-    system: SYSTEM_PLAN,
-    output_config: { format: zodOutputFormat(InstruccionesSchema) },
-    messages: [
-      {
-        role: "user",
-        content: `HAY ALERTA METEOROLÓGICA VIGENTE del Servicio Meteorológico Nacional:
-
-Título: ${alerta.titulo}
-Severidad: ${alerta.severidad}
-Descripción: ${alerta.descripcion}
-
-La familia es: ${plan.resumen}
-Integrantes: ${plan.integrantes.join(", ")}
-Su situación: "${datos.descripcion}" (barrio ${datos.barrio})
-
-Convertí esta alerta en SUS instrucciones concretas para las próximas horas. Priorizá personas vulnerables y mascotas si las hay. Nada genérico: qué tiene que hacer ESTA familia hoy.
-
-IMPORTANTE: se leen en el celular, apurado y con lluvia. Cada instrucción es UNA oración corta (20 palabras máximo), empezando por el verbo. Nada de párrafos ni de explicaciones: la acción y listo.`,
-      },
-    ],
-  });
-
-  if (response.stop_reason === "refusal" || !response.parsed_output) {
-    throw new Error("No se pudieron generar instrucciones");
-  }
-  return response.parsed_output.instrucciones;
 }
 
 // ── Moderación del detalle opcional de un pedido de ayuda ──────────────────

@@ -1,19 +1,12 @@
 import { NextResponse } from "next/server";
 import { alertasVigentes } from "@/lib/cap";
-import { instruccionesAlerta } from "@/lib/claude";
 import { asJson, query } from "@/lib/db";
 import type { DatosFamilia, PlanGenerado } from "@/lib/types";
-
-export const maxDuration = 60;
-
-interface PlanConAlerta extends PlanGenerado {
-  modo_alerta?: { id_cap: string; instrucciones: string[] };
-}
 
 interface FilaFamilia {
   id: number;
   datos: DatosFamilia;
-  plan: PlanConAlerta;
+  plan: PlanGenerado;
   barrio: string;
   created_at: string;
 }
@@ -32,33 +25,13 @@ export async function GET(
   }
 
   const familia = filas[0];
-  familia.datos = asJson<DatosFamilia>(familia.datos);
-  familia.plan = asJson<PlanConAlerta>(familia.plan);
+  familia.plan = asJson<PlanGenerado>(familia.plan);
   const alertas = await alertasVigentes();
-  const alerta = alertas[0] ?? null;
-
-  // Modo alerta: instrucciones personalizadas, generadas una vez por alerta y cacheadas en el plan
-  if (alerta && familia.plan.modo_alerta?.id_cap !== alerta.id_cap) {
-    try {
-      const instrucciones = await instruccionesAlerta(
-        familia.datos,
-        familia.plan,
-        alerta,
-      );
-      familia.plan.modo_alerta = { id_cap: alerta.id_cap, instrucciones };
-      await query("UPDATE familias SET plan = $1::jsonb WHERE id = $2", [
-        JSON.stringify(familia.plan),
-        familia.id,
-      ]);
-    } catch (e) {
-      console.error("Error en modo alerta:", e);
-    }
-  }
 
   return NextResponse.json({
     plan: familia.plan,
     barrio: familia.barrio,
     creado: familia.created_at,
-    alerta,
+    alerta: alertas[0] ?? null,
   });
 }

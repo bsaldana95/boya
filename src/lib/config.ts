@@ -85,3 +85,18 @@ export const PESO_CATEGORIA: Record<CategoriaPedido, number> = {
 // Un pedido queda en el mapa 3 días: hay tiempo de sobra para coordinar
 // entre vecinos antes de que llueva, y el mapa no se llena de cosas viejas.
 export const HORAS_EXPIRACION_PEDIDO = 72;
+
+// Qué hacer cuando el SMN publica una alerta para la zona.
+//
+// Son fijas y valen para cualquier hogar, a propósito: una alerta tiene que
+// aparecer en el mismo instante en que se publica. Personalizarlas con IA
+// metía media hora de espera justo cuando no hay tiempo, y convertía el aviso
+// en un segundo plan. El plan personalizado ya existe y se armó con calma
+// antes; esto es el cartel que dice "empezá por acá".
+export const INSTRUCCIONES_ALERTA = [
+  "Abrí tu plan: ahí está lo que dejaste resuelto para este momento.",
+  "Cargá el celular y una batería portátil mientras haya luz.",
+  "Subí a lo alto lo que no querés que se moje y desenchufá lo que esté al ras del piso.",
+  "Poné en una bolsa hermética los documentos y los remedios de todos.",
+  "Avisale a un vecino que estás atento, y fijate si alguien cerca necesita una mano.",
+] as const;

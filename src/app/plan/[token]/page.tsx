@@ -5,15 +5,11 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Encabezado } from "@/components/Encabezado";
 import { Marca } from "@/components/Logo";
-import { MUNICIPIO } from "@/lib/config";
+import { INSTRUCCIONES_ALERTA, MUNICIPIO } from "@/lib/config";
 import type { AlertaSMN, ItemPlan, PlanGenerado } from "@/lib/types";
 
-interface PlanConAlerta extends PlanGenerado {
-  modo_alerta?: { id_cap: string; instrucciones: string[] };
-}
-
 interface Respuesta {
-  plan: PlanConAlerta;
+  plan: PlanGenerado;
   barrio: string;
   alerta: AlertaSMN | null;
 }
@@ -105,7 +101,7 @@ export default function MiPlan() {
         }
       />
 
-      {alerta && plan.modo_alerta && (
+      {alerta && (
         <section className="agua-profunda grano relative overflow-hidden mt-3 rounded-3xl text-white p-5 shadow-[var(--sombra-alta)] ring-2 ring-naranja/70">
           <div className="relative z-10">
             <p className="flex items-center gap-2 font-black text-naranja uppercase tracking-wide text-sm">
@@ -119,10 +115,10 @@ export default function MiPlan() {
             )}
             <h2 className="display text-[26px] leading-tight mt-1.5">{alerta.titulo}</h2>
             <p className="mt-2.5 font-bold text-agua-claro">
-              Lo que tu familia tiene que hacer en las próximas horas:
+              Por dónde empezar, ahora:
             </p>
             <ul className="mt-3 space-y-2.5">
-              {plan.modo_alerta.instrucciones.map((inst, i) => (
+              {INSTRUCCIONES_ALERTA.map((inst, i) => (
                 <li key={i} className="flex gap-3 text-lg leading-snug">
                   <span className="display shrink-0 grid h-7 w-7 place-items-center rounded-full bg-naranja text-white text-[15px]">
                     {i + 1}
