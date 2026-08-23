@@ -109,7 +109,7 @@ export default function NuevoPlan() {
           </h1>
           <p className="text-agua-claro max-w-sm text-lg leading-snug">
             Estamos leyendo lo que nos contaste y preparando un plan hecho a
-            medida. Tarda menos de un minuto.
+            medida. Son unos segundos.
           </p>
           {/* Barra indeterminada: da señal de progreso durante la espera larga */}
           <span
